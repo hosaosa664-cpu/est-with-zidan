@@ -68,13 +68,13 @@ dialog h3{margin-bottom:10px;font-size:24px}
 <header class="hero">
 <div class="wrap" style="display:block;padding-bottom:0">
 <nav><a class="logo" href="#top">EST with <span>Zidan</span></a>
-<div class="links"><a class="hide" href="#courses">Courses</a><a class="hide" href="#free">Free resources</a><a class="hide" href="#about">About</a><button class="btn alt" data-open="Log in">Log in</button></div></nav>
+<div class="links"><a class="hide" href="#courses">Courses</a><a class="hide" href="#free">Free resources</a><a class="hide" href="#about">About</a><a class="btn alt" href="account.html">Log in</a></div></nav>
 </div>
 <div class="wrap" id="top">
 <div>
 <h1>Math that gets you the score, one clear step at a time.</h1>
 <p>Recorded lessons, printable notes, a topic-by-topic question bank and timed mock exams for the SAT and EST math sections, taught by Dr. Hamza Zidan.</p>
-<div class="cta"><button class="btn hi" data-open="Create your account">Create a free account</button><a class="btn alt" href="#courses">See the courses</a></div>
+<div class="cta"><a class="btn hi" href="account.html?mode=register">Create a free account</a><a class="btn alt" href="#courses">See the courses</a></div>
 </div>
 <div class="plot" aria-label="A parabola on a graph with a practice question">
 <svg viewBox="0 0 320 200" role="img" aria-label="Graph of a parabola crossing the x-axis at two points">
@@ -132,16 +132,10 @@ dialog h3{margin-bottom:10px;font-size:24px}
 <section class="final band"><div class="wrap">
 <h2>Ready to start?</h2>
 <p class="lead" style="margin-inline:auto">Create an account to enroll, track your progress and take timed practice exams.</p>
-<div class="cta"><button class="btn hi" data-open="Create your account">Create a free account</button><button class="btn alt" style="color:var(--onnavy);border-color:var(--onnavy)" data-open="Log in">Log in</button></div>
+<div class="cta"><a class="btn hi" href="account.html?mode=register">Create a free account</a><a class="btn alt" style="color:var(--onnavy);border-color:var(--onnavy)" href="account.html">Log in</a></div>
 </div></section>
 
 <footer><div class="wrap">© EST with Zidan. All rights reserved.</div></footer>
 
-<dialog id="dlg"><h3 id="dt"></h3><p style="color:var(--muted)">Accounts are the next build stage and are not switched on yet. This page is the design and layout only.</p><button class="btn" id="close">Got it</button></dialog>
-<script>
-var d=document.getElementById('dlg'),t=document.getElementById('dt');
-document.querySelectorAll('[data-open]').forEach(function(b){b.addEventListener('click',function(){t.textContent=b.getAttribute('data-open');d.showModal()})});
-document.getElementById('close').addEventListener('click',function(){d.close()});
-</script>
 </body>
 </html>
