@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Admin | EST with Zidan</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css"></head>
+<body><div class="wrap">
+<div class="top"><a class="logo" href="index.html">EST with <span>Zidan</span> admin</a><a class="btn alt sm" href="account.html">Dashboard</a></div>
+
+<div class="card"><h2>Courses</h2>
+<label for="ct">Title</label><input id="ct">
+<label for="cd">Description</label><input id="cd">
+<label><input type="checkbox" id="cp" style="width:auto"> Show on the public site</label>
+<button class="btn" id="addC" style="margin-top:10px">Add course</button><p class="msg" id="m1"></p><div id="cl"></div></div>
+
+<div class="card"><h2>Lessons</h2>
+<label for="lc">Course</label><select id="lc"></select>
+<label for="lm">Module name (optional)</label><input id="lm">
+<label for="lt">Lesson title</label><input id="lt">
+<label for="lp">Order number</label><input id="lp" type="number" value="1">
+<label for="lv">Video link (YouTube, Gumlet or Vimeo)</label><input id="lv" type="url">
+<button class="btn" id="addL" style="margin-top:10px">Add lesson</button><p class="msg" id="m2"></p><div id="ll"></div></div>
+
+<div class="card"><h2>Enroll a student</h2>
+<label for="es">Student</label><select id="es"></select>
+<label for="ec">Course</label><select id="ec"></select>
+<button class="btn" id="addE" style="margin-top:10px">Enroll</button><p class="msg" id="m3"></p><div id="el"></div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="shared.js"></script>
+<script>
+var courses=[],studs=[];
+function note(id,t,bad){var m=$(id);m.textContent=t;m.className="msg"+(bad?" err":"")}
+function fill(sel,items,label){sel.textContent="";items.forEach(function(x){var o=mk("option",label(x));o.value=x.id;sel.appendChild(o)})}
+function rowBtn(parent,text,btnText,fn){var r=mk("div",null,"row");r.appendChild(mk("span",text));var b=mk("button",btnText,"btn alt sm");b.onclick=fn;r.appendChild(b);parent.appendChild(r)}
+async function load(){
+courses=(await sb.from("courses").select("id,title,is_published").order("created_at")).data||[];
+studs=(await sb.from("profiles").select("id,full_name,email").eq("role","student").order("created_at")).data||[];
+fill($("lc"),courses,function(c){return c.title});fill($("ec"),courses,function(c){return c.title});
+fill($("es"),studs,function(s){return(s.full_name||"No name")+" ("+s.email+")"});
+var cl=$("cl");cl.textContent="";
+courses.forEach(function(c){var r=mk("div",null,"row");r.appendChild(mk("span",c.title+(c.is_published?"":" (hidden)")));
+var g=mk("span");var t=mk("button",c.is_published?"Hide":"Publish","btn alt sm");t.onclick=async function(){await sb.from("courses").update({is_published:!c.is_published}).eq("id",c.id);load()};
+var d=mk("button","Delete","btn alt sm");d.style.marginLeft="6px";d.onclick=async function(){if(confirm("Delete this course and its lessons?")){await sb.from("courses").delete().eq("id",c.id);load()}};
+g.append(t,d);r.appendChild(g);cl.appendChild(r)});
+loadL();loadE()}
+async function loadL(){var ll=$("ll");ll.textContent="";var id=$("lc").value;if(!id)return;
+var ls=(await sb.from("lessons").select("id,title,position").eq("course_id",id).order("position")).data||[];
+ls.forEach(function(l){rowBtn(ll,l.position+". "+l.title,"Delete",async function(){if(confirm("Delete this lesson?")){await sb.from("lessons").delete().eq("id",l.id);loadL()}})})}
+async function loadE(){var el=$("el");el.textContent="";
+var en=(await sb.from("enrollments").select("user_id,course_id")).data||[];
+en.forEach(function(e){var s=studs.find(function(x){return x.id===e.user_id}),c=courses.find(function(x){return x.id===e.course_id});
+if(s&&c)rowBtn(el,(s.full_name||s.email)+" → "+c.title,"Remove",async function(){await sb.from("enrollments").delete().eq("user_id",e.user_id).eq("course_id",e.course_id);loadE()})})}
+$("lc").onchange=loadL;
+$("addC").onclick=async function(){var t=$("ct").value.trim();if(!t)return note("m1","Enter a title.",1);
+var r=await sb.from("courses").insert({title:t,description:$("cd").value.trim(),is_published:$("cp").checked});
+if(r.error)return note("m1",r.error.message,1);$("ct").value="";$("cd").value="";note("m1","Course added.");load()};
+$("addL").onclick=async function(){var t=$("lt").value.trim();if(!t||!$("lc").value)return note("m2","Choose a course and enter a title.",1);
+var r=await sb.from("lessons").insert({course_id:$("lc").value,module_title:$("lm").value.trim()||null,title:t,position:+$("lp").value||0,video_url:$("lv").value.trim()||null});
+if(r.error)return note("m2",r.error.message,1);$("lt").value="";$("lv").value="";$("lp").value=(+$("lp").value||0)+1;note("m2","Lesson added.");loadL()};
+$("addE").onclick=async function(){if(!$("es").value||!$("ec").value)return note("m3","Choose a student and a course.",1);
+var r=await sb.from("enrollments").insert({user_id:$("es").value,course_id:$("ec").value});
+note("m3",r.error?(r.error.code==="23505"?"Already enrolled.":r.error.message):"Student enrolled.",!!r.error);loadE()};
+need(true).then(function(a){if(a)load()});
+</script></body></html>
