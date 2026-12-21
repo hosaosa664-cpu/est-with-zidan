@@ -90,6 +90,7 @@ if(sat){var h=mk("div",null,"qh"),f=mk("button",null,"btn alt sm");h.append(mk("
 var fl=function(){f.textContent=flag[q.id]?"⚑ Flagged for review":"⚑ Flag for review"};fl();f.onclick=function(){flag[q.id]=!flag[q.id];fl()};d.append(h)}
 else d.append(mk("h3","Question "+n));
 d.append(mk("div",q.body,"q"));
+if(q.image_url){var qi=mk("img");qi.src=q.image_url;qi.alt="Question graph or diagram";qi.loading="lazy";qi.style.cssText="display:block;max-width:100%;max-height:460px;object-fit:contain;margin:10px 0 18px;border-radius:10px";d.append(qi)}
 q.choices.forEach(function(t,i){var c=mk("div",null,"ch"),o=mk("button",null,"opt"),k=q.id+"_"+i;
 o.append(mk("span","ABCD"[i],"let"),mk("span",t));o.classList.toggle("sel",ans[q.id]===i);o.classList.toggle("cut",!!cut[k]);
 o.onclick=function(){ans[q.id]=i;d.querySelectorAll(".opt").forEach(function(e,j){e.classList.toggle("sel",j===i)})};c.append(o);
@@ -110,8 +111,9 @@ var s=r.data.score,T=r.data.total,K={};r.data.keys.forEach(function(k){K[k.id]=k
 A.textContent="";var c=mk("div",null,"card"),a=mk("a","Back to exams","btn");a.href="exam.html";
 c.append(mk("h1",s+" / "+T),mk("p",Math.round(s/T*100)+"% correct on "+ex.title,"muted"),a);A.append(c);
 qs.forEach(function(q,i){var d=mk("div",null,"card"),u=ans[q.id],k=K[q.id]||{};
-d.append(mk("b",(i+1)+". "+(u===k.answer?"Correct":u==null?"Not answered":"Incorrect")),mk("div",q.body,"q"),
-mk("p","Your answer: "+(u==null?"none":"ABCD"[u])+". Correct answer: "+"ABCD"[k.answer]+".","muted"));
+d.append(mk("b",(i+1)+". "+(u===k.answer?"Correct":u==null?"Not answered":"Incorrect")),mk("div",q.body,"q"));
+if(q.image_url){var qi=mk("img");qi.src=q.image_url;qi.alt="Question graph or diagram";qi.loading="lazy";qi.style.cssText="display:block;max-width:100%;max-height:460px;object-fit:contain;margin:10px 0 18px;border-radius:10px";d.append(qi)}
+d.append(mk("p","Your answer: "+(u==null?"none":"ABCD"[u])+". Correct answer: "+"ABCD"[k.answer]+".","muted"));
 if(k.explanation)d.append(mk("p",k.explanation));A.append(d);mm(d)})}
 
 function hlSel(){if(!hl)return;var s=getSelection();if(!s.rangeCount||s.isCollapsed)return;
