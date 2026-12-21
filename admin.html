@@ -41,6 +41,8 @@
 <label for="qc3">Choice D</label><input id="qc3">
 <label for="qa">Correct answer</label><select id="qa"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
 <label for="qe">Explanation</label><textarea id="qe" rows="3"></textarea>
+<label for="qi">Question image (optional — graph, diagram, etc.)</label><input id="qi" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+<p class="muted">PNG, JPG, WEBP or GIF · maximum 8 MB</p><div id="qip"></div>
 <button class="btn" id="addQ" style="margin-top:10px">Add question</button><p class="msg" id="m5"></p><div id="ql"></div></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -91,19 +93,26 @@ d.onclick=async function(){if(confirm("Delete this exam and its questions?")){aw
 g.append(t,d);r.appendChild(g);xl.appendChild(r)});
 loadQ()}
 async function loadQ(){var ql=$("ql");ql.textContent="";var id=$("qx").value;if(!id)return;
-var qs=(await sb.from("questions").select("id,module,position,body").eq("exam_id",id).order("module").order("position")).data||[];
-qs.forEach(function(q){rowBtn(ql,"M"+q.module+" Q"+q.position+": "+q.body.slice(0,50),"Delete",async function(){if(confirm("Delete this question?")){await sb.from("questions").delete().eq("id",q.id);loadQ()}})})}
+var qs=(await sb.from("questions").select("id,module,position,body,image_url").eq("exam_id",id).order("module").order("position")).data||[];
+qs.forEach(function(q){rowBtn(ql,"M"+q.module+" Q"+q.position+(q.image_url?" · image":"")+": "+q.body.slice(0,50),"Delete",async function(){if(confirm("Delete this question?")){await sb.from("questions").delete().eq("id",q.id);loadQ()}})})}
 $("qx").onchange=loadQ;
 $("addX").onclick=async function(){var t=$("xt").value.trim();if(!t)return note("m4","Enter a title.",1);
 var r=await sb.from("exams").insert({title:t,company:"EST with Zidan",minutes_per_module:+$("xm").value||35,is_published:$("xp").checked});
 if(r.error)return note("m4",r.error.message,1);$("xt").value="";note("m4","Exam added.");loadX()};
-$("addQ").onclick=async function(){var body=$("qb").value.trim(),ch=[0,1,2,3].map(function(i){return $("qc"+i).value.trim()});
+$("qi").onchange=function(){var f=this.files&&this.files[0];$("qip").textContent="";if(!f)return;
+if(!["image/png","image/jpeg","image/webp","image/gif"].includes(f.type)||f.size>8*1024*1024){this.value="";return note("m5","Choose a PNG, JPG, WEBP or GIF image under 8 MB.",1)}
+var im=mk("img");im.src=URL.createObjectURL(f);im.alt="Question image preview";im.style.cssText="display:block;max-width:100%;max-height:220px;object-fit:contain;margin:8px 0;border:1px solid var(--line);border-radius:10px";$("qip").append(im);note("m5","Image ready to upload.")};
+$("addQ").onclick=async function(){var body=$("qb").value.trim(),ch=[0,1,2,3].map(function(i){return $("qc"+i).value.trim()}),file=$("qi").files&&$("qi").files[0],imageUrl=null;
 if(!$("qx").value||!body||ch.some(function(c){return!c}))return note("m5","Choose an exam and fill the question and all 4 choices.",1);
-var r=await sb.from("questions").insert({exam_id:$("qx").value,module:+$("qm").value||1,position:+$("qp").value||1,body:body,choices:ch}).select("id").single();
-if(r.error)return note("m5",r.error.message,1);
+if(file){if(!["image/png","image/jpeg","image/webp","image/gif"].includes(file.type)||file.size>8*1024*1024)return note("m5","Choose a PNG, JPG, WEBP or GIF image under 8 MB.",1);
+var ext=({"image/png":"png","image/jpeg":"jpg","image/webp":"webp","image/gif":"gif"})[file.type],path="questions/"+crypto.randomUUID()+"."+ext;
+var up=await sb.storage.from("question-images").upload(path,file,{contentType:file.type,cacheControl:"31536000",upsert:false});if(up.error)return note("m5","Image upload failed: "+up.error.message,1);
+imageUrl=sb.storage.from("question-images").getPublicUrl(path).data.publicUrl}
+var r=await sb.from("questions").insert({exam_id:$("qx").value,module:+$("qm").value||1,position:+$("qp").value||1,body:body,choices:ch,image_url:imageUrl}).select("id").single();
+if(r.error){if(imageUrl){var p=imageUrl.split("/question-images/")[1];if(p)await sb.storage.from("question-images").remove([decodeURIComponent(p)])}return note("m5",r.error.message,1)}
 var k=await sb.from("question_keys").insert({question_id:r.data.id,answer:+$("qa").value,explanation:$("qe").value.trim()||null});
-if(k.error){await sb.from("questions").delete().eq("id",r.data.id);return note("m5",k.error.message,1)}
-["qb","qe","qc0","qc1","qc2","qc3"].forEach(function(i){$(i).value=""});
+if(k.error){await sb.from("questions").delete().eq("id",r.data.id);if(imageUrl){var p2=imageUrl.split("/question-images/")[1];if(p2)await sb.storage.from("question-images").remove([decodeURIComponent(p2)])}return note("m5",k.error.message,1)}
+["qb","qe","qc0","qc1","qc2","qc3"].forEach(function(i){$(i).value=""});$("qi").value="";$("qip").textContent="";
 $("qp").value=(+$("qp").value||0)+1;note("m5","Question added.");loadQ()};
 need(true).then(function(a){if(a){load();loadX()}});
 </script></body></html>
