@@ -145,7 +145,7 @@ publicCourses.forEach(function(course){
  var h=document.createElement("h3");h.textContent=course.title;
  var p=document.createElement("p");p.textContent=course.description||"One free introductory session, then full course access after payment verification.";
  var preview=document.createElement("a");preview.className="btn alt";preview.href="course.html?id="+course.id;preview.textContent="Open free session";preview.style.cssText="display:inline-block;text-decoration:none;margin:4px 6px 4px 0";
- var request=document.createElement("a");request.className="btn";request.href="https://wa.me/?text="+encodeURIComponent("Hi Zidan, I would like to enroll in "+course.title+". Please send me the payment details.");request.target="_blank";request.rel="noopener";request.textContent="Request on WhatsApp";request.style.cssText="display:inline-block;text-decoration:none;margin:4px 0";
+ var request=document.createElement("a");request.className="btn";request.href="https://wa.me/201035152547?text="+encodeURIComponent("Hi Zidan, I would like to enroll in "+course.title+". Please send me the payment details.");request.target="_blank";request.rel="noopener";request.textContent="Request on WhatsApp";request.style.cssText="display:inline-block;text-decoration:none;margin:4px 0";
  card.append(h,p,preview,request);catalog.appendChild(card)
 });
 var en=await sb.from("enrollments").select("courses(id,title,description)");
