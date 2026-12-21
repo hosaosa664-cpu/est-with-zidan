@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <title>Account | EST with Zidan</title>
@@ -103,6 +103,14 @@ input:focus{outline:3px solid #5b5ce226;border-color:var(--blue)}
 .bar{background:var(--grid)}.bar i{background:linear-gradient(90deg,#5b5ce2,#71cdb0)}
 .zidan-mascot .mascot-bubble{border-radius:16px;box-shadow:0 10px 30px #24234f18}
 
+
+/* Keep the selected light palette even when the phone itself is in dark mode. */
+:root[data-theme="light"]{--bg:#f7f8fc;--surface:#fff;--ink:#182238;--muted:#68748b;--blue:#5b5ce2;--hi:#eeefff;--line:#e6e8f1;--grid:#f0f1f8;--bad:#d94c5c;color-scheme:light}
+:root[data-theme="light"] .box{border-color:var(--line);box-shadow:0 16px 42px #24234f12}
+:root[data-theme="light"] .logo span{background:var(--hi);color:var(--blue)}
+:root[data-theme="light"] .btn{background:var(--blue);border-color:var(--blue);color:#fff}
+:root[data-theme="light"] .btn.alt{background:var(--surface);color:var(--ink);border-color:var(--line)}
+:root[data-theme="light"] .choice.selected{background:var(--hi);border-color:var(--blue);color:var(--blue)}
 </style>
 <link rel="stylesheet" href="shared.css">
 </head>
