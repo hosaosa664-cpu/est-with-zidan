@@ -18,7 +18,7 @@
 <div class="hero"><h1>Question Bank</h1><p>Build your skills topic by topic. Practice, check explanations, and revisit questions you missed.</p></div>
 <div class="card"><div class="filters">
 <input id="search" placeholder="Search questions..." aria-label="Search questions">
-<select id="examType" aria-label="Choose exam"><option value="SAT">SAT</option><option value="EST 1">EST 1</option><option value="EST 2">EST 2</option><option value="ACT 2">ACT 2</option></select><select id="domain" aria-label="Filter by domain"><option value="">All domains</option></select><select id="topic" aria-label="Filter by topic"><option value="">All topics</option></select>
+<select id="examType" aria-label="Choose exam"><option value="SAT">SAT</option><option value="EST 1">EST 1</option><option value="EST 2">EST 2</option><option value="ACT 2">ACT 2</option></select><select id="domain" aria-label="Filter by domain"><option value="">All domains</option><option value="Math">Math</option></select><select id="topic" aria-label="Filter by topic"><option value="">All topics</option></select><select id="skill" aria-label="Filter by skill"><option value="">All skills</option></select>
 <select id="status" aria-label="Filter by question status"><option value="all">All questions</option><option value="wrong">Questions I got wrong</option><option value="unanswered">Not attempted yet</option><option value="correct">Answered correctly</option><option value="repeated">Repeated mistakes (2+ wrong)</option></select>
 </div><p class="muted" id="count">Loading question bank…</p></div>
 <div id="questions"></div>
@@ -28,12 +28,12 @@
 var me,allQuestions=[],latest={},answered={},history={};
 function esc(s){return String(s||"")}
 function render(){
-var term=$("search").value.trim().toLowerCase(),examType=$("examType").value,domain=$("domain").value,topic=$("topic").value,status=$("status").value;
-var list=allQuestions.filter(function(q){var t=latest[q.id];var parts=(q.topic||"").split(" — "),category=/^(EST 1|EST 2|ACT 2)$/.test(parts[0])?parts.shift():"SAT",qDomain=parts[0]||"Uncategorised",qTopic=parts.slice(1).join(" — ")||qDomain;return category===examType&&(!domain||qDomain===domain)&&(!topic||qTopic===topic)&&(!term||(q.body+" "+(q.topic||"")).toLowerCase().includes(term))&&(status==="all"||(status==="wrong"&&t&&t.correct===false)||(status==="correct"&&t&&t.correct===true)||(status==="unanswered"&&!t)||(status==="repeated"&&(history[q.id]||{}).wrong>=2))});
+var term=$("search").value.trim().toLowerCase(),examType=$("examType").value,domain=$("domain").value,topic=$("topic").value,skill=$("skill").value,status=$("status").value;
+var list=allQuestions.filter(function(q){var t=latest[q.id];var parts=(q.topic||"").split(" — "),category=/^(EST 1|EST 2|ACT 2)$/.test(parts[0])?parts.shift():"SAT",qDomain=parts[0]||"Uncategorised",qTopic=parts[1]||qDomain,qSkill=parts.slice(2).join(" — ");return category===examType&&(!domain||qDomain===domain)&&(!topic||qTopic===topic)&&(!skill||qSkill===skill)&&(!term||(q.body+" "+(q.topic||"")).toLowerCase().includes(term))&&(status==="all"||(status==="wrong"&&t&&t.correct===false)||(status==="correct"&&t&&t.correct===true)||(status==="unanswered"&&!t)||(status==="repeated"&&(history[q.id]||{}).wrong>=2))});
 $("count").textContent=list.length+" of "+allQuestions.length+" questions";
 var root=$("questions");root.textContent="";
 if(!list.length){root.append(mk("div","No questions match these filters. Try another topic or status.","empty"));return}
-list.forEach(function(q){var card=mk("section",null,"qcard"),parts=(q.topic||"").split(" — "),category=/^(EST 1|EST 2|ACT 2)$/.test(parts[0])?parts.shift():"SAT",domain=parts[0]||"Uncategorised",cleanTopic=parts.slice(1).join(" — ")||domain;card.append(mk("span",category+" practice","pill"),mk("span",domain,"pill"),mk("span",cleanTopic,"pill"));var stats=history[q.id]||{total:0,wrong:0};if(stats.total)card.append(mk("span",stats.total+" attempts · "+stats.wrong+" wrong","pill"));
+list.forEach(function(q){var card=mk("section",null,"qcard"),parts=(q.topic||"").split(" — "),category=/^(EST 1|EST 2|ACT 2)$/.test(parts[0])?parts.shift():"SAT",domain=parts[0]||"Uncategorised",cleanTopic=parts[1]||domain,cleanSkill=parts.slice(2).join(" — ");card.append(mk("span",category+" practice","pill"),mk("span",domain,"pill"),mk("span",cleanTopic,"pill"));if(cleanSkill)card.append(mk("span",cleanSkill,"pill"));var stats=history[q.id]||{total:0,wrong:0};if(stats.total)card.append(mk("span",stats.total+" attempts · "+stats.wrong+" wrong","pill"));
 card.append(mk("div",q.body,"qbody"));
 if(q.image_url){var im=mk("img");im.src=q.image_url;im.alt="Question graph or diagram";im.style.cssText="display:block;max-width:100%;max-height:420px;object-fit:contain;margin:12px 0";card.append(im)}
 var result=answered[q.id],saved=latest[q.id],chosen=result?result.chosen:null;
@@ -53,11 +53,13 @@ me=await need(false);if(!me)return;initStudentNav("bank");
 var r=await sb.from("questions").select("id,body,choices,image_url,topic").is("exam_id",null).order("topic").order("id");
 if(r.error){$("count").textContent="Could not load the question bank: "+r.error.message;return}
 allQuestions=r.data||[];
-var skills={"Math":["Algebra","Advanced Math","Problem-Solving and Data Analysis","Geometry and Trigonometry"],"Reading and Writing":["Information and Ideas","Craft and Structure","Expression of Ideas","Standard English Conventions"]};
-function refreshFilters(){var d=$("domain"),old=d.value;d.textContent="";var all=mk("option","All domains");all.value="";d.append(all);["Math","Reading and Writing"].forEach(function(x){var o=mk("option",x);o.value=x;d.append(o)});if(skills[old])d.value=old;refreshTopics()}
-function refreshTopics(){var t=$("topic"),old=t.value;t.textContent="";var all=mk("option","All skills");all.value="";t.append(all);var groups=$("domain").value?[skills[$("domain").value]||[]]:Object.keys(skills).reduce(function(a,k){return a.concat(skills[k])},[]);groups.forEach(function(x){var o=mk("option",x);o.value=x;t.append(o)});if(groups.includes(old))t.value=old}
+var topicNames=["Algebra","Advanced Math","Problem-Solving and Data Analysis","Geometry and Trigonometry"];
+var algebraSkills=["Linear equations in one variable","Linear equations in two variables","Linear functions","Systems of two linear equations","Linear inequalities in one variable","Linear inequalities in two variables"];
+function refreshFilters(){var d=$("domain"),old=d.value;d.textContent="";var all=mk("option","All domains");all.value="";d.append(all);var m=mk("option","Math");m.value="Math";d.append(m);if(old==="Math")d.value=old;refreshTopics()}
+function refreshTopics(){var t=$("topic"),old=t.value;t.textContent="";var all=mk("option","All topics");all.value="";t.append(all);topicNames.forEach(function(x){var o=mk("option",x);o.value=x;t.append(o)});if(topicNames.includes(old))t.value=old;refreshSkills()}
+function refreshSkills(){var s=$("skill"),old=s.value;s.textContent="";var all=mk("option","All skills");all.value="";s.append(all);if(!$("topic").value||$("topic").value==="Algebra")algebraSkills.forEach(function(x){var o=mk("option",x);o.value=x;s.append(o)});if(algebraSkills.includes(old))s.value=old}
 var logs=await sb.from("practice_log").select("question_id,correct,created_at").order("created_at",{ascending:false});
 if(!logs.error)(logs.data||[]).forEach(function(x){if(x.question_id){if(!history[x.question_id])history[x.question_id]={total:0,wrong:0};history[x.question_id].total++;if(!x.correct)history[x.question_id].wrong++;if(!latest[x.question_id])latest[x.question_id]=x}});
-refreshFilters();$("search").oninput=render;$("examType").onchange=function(){$("domain").value="";refreshFilters();render()};$("domain").onchange=function(){$("topic").value="";refreshTopics();render()};$("topic").onchange=render;$("status").onchange=render;render()}
+refreshFilters();$("search").oninput=render;$("examType").onchange=function(){$("domain").value="";refreshFilters();render()};$("domain").onchange=function(){$("topic").value="";refreshTopics();render()};$("topic").onchange=function(){$("skill").value="";refreshSkills();render()};$("skill").onchange=render;$("status").onchange=render;render()}
 init();
 </script></body></html>
