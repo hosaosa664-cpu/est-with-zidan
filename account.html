@@ -246,7 +246,8 @@ if(en.error){box.innerHTML='<div class="empty"></div>';box.firstChild.textConten
 var box=$("courses");box.textContent="";
 var catalog=$("catalog");catalog.textContent="";
 var courseOrder=["EST 1","ACT 2","SAT","EST 2"];var enrolledIds={};list.forEach(function(x){enrolledIds[x.course.id]=true});var publicCourses=((await sb.from("courses").select("id,title,description,price_egp,original_price_egp").eq("is_published",true)).data||[]).filter(function(c){return courseOrder.includes(c.title)&&!enrolledIds[c.id]}).sort(function(a,b){return courseOrder.indexOf(a.title)-courseOrder.indexOf(b.title)});
-if(!publicCourses.length){var emptyCatalog=document.createElement("div");emptyCatalog.className="empty";emptyCatalog.textContent="You are enrolled in all currently available courses.";catalog.appendChild(emptyCatalog)}\npublicCourses.forEach(function(course){
+if(!publicCourses.length){var emptyCatalog=document.createElement("div");emptyCatalog.className="empty";emptyCatalog.textContent="You are enrolled in all currently available courses.";catalog.appendChild(emptyCatalog)}
+publicCourses.forEach(function(course){
  var card=document.createElement("div");card.className="card";
  var h=document.createElement("h3");h.textContent=course.title;
  var p=document.createElement("p");p.textContent=course.description||"One free introductory session, then full course access after payment verification.";
