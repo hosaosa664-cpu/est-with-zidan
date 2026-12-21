@@ -29,3 +29,125 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
 .courses{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-top:16px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card h3{margin:0 0 6px;font:700 20px "Bricolage Grotesque",sans-serif}
+.card p{margin:0 0 12px;color:var(--muted);font-size:15px}
+.bar{height:10px;background:var(--grid);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue)}
+.small{font-size:14px;color:var(--muted);margin-top:6px}
+.empty{border:2px dashed var(--line);border-radius:12px;padding:22px;color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap" id="authWrap">
+<a class="logo" href="index.html">EST with <span>Zidan</span></a>
+<div class="box">
+<form id="login" data-view>
+<h1>Log in</h1>
+<label for="le">Email</label><input id="le" type="email" autocomplete="email" required>
+<label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password" required>
+<button class="btn" type="submit">Log in</button>
+<p class="sub"><button type="button" class="link" data-go="forgot">Forgot your password?</button></p>
+<p class="sub">New here? <button type="button" class="link" data-go="register">Create an account</button></p>
+</form>
+<form id="register" data-view hidden>
+<h1>Create your account</h1>
+<label for="rn">Full name</label><input id="rn" type="text" autocomplete="name" required>
+<label for="re">Email</label><input id="re" type="email" autocomplete="email" required>
+<label for="rp">Password (at least 8 characters)</label><input id="rp" type="password" autocomplete="new-password" minlength="8" required>
+<button class="btn" type="submit">Create account</button>
+<p class="sub">Already have an account? <button type="button" class="link" data-go="login">Log in</button></p>
+</form>
+<form id="forgot" data-view hidden>
+<h1>Reset your password</h1>
+<p class="sub" style="margin-top:0">Enter your email and we will send you a link to choose a new password.</p>
+<label for="fe">Email</label><input id="fe" type="email" autocomplete="email" required>
+<button class="btn" type="submit">Send reset link</button>
+<p class="sub"><button type="button" class="link" data-go="login">Back to log in</button></p>
+</form>
+<form id="reset" data-view hidden>
+<h1>Choose a new password</h1>
+<label for="np">New password (at least 8 characters)</label><input id="np" type="password" autocomplete="new-password" minlength="8" required>
+<button class="btn" type="submit">Save new password</button>
+</form>
+<div class="msg" id="msg" role="status" aria-live="polite"></div>
+</div>
+</div>
+
+<div class="wrap wide" id="dash" hidden>
+<div class="top"><a class="logo" href="index.html" style="margin:0">EST with <span>Zidan</span></a><button class="btn alt" id="out">Log out</button></div>
+<h1 id="hello">Welcome</h1>
+<p class="sub" id="roleNote" style="margin-top:0"></p><p><a class="btn alt" id="adm" href="admin.html" hidden style="width:auto;display:inline-block;margin:0">Open admin area</a></p>
+<p><a class="btn" href="exam.html" style="width:auto;display:inline-block;margin:0;text-decoration:none">Practice exams</a></p>
+<h2 style="margin-top:28px;font-size:24px">Your courses</h2>
+<div id="courses" class="courses"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+var sb=supabase.createClient("https://hwhwgwdgdfuxfmapjrfz.supabase.co","sb_publishable_PAkQLGRLgqjPqSQeMrFj8g_-xKqRuoH");
+var $=function(i){return document.getElementById(i)},msg=$("msg"),recovering=false;
+function say(t,k){msg.textContent=t||"";msg.className="msg "+(k||"")}
+function show(v){document.querySelectorAll("[data-view]").forEach(function(f){f.hidden=f.id!==v});$("authWrap").hidden=false;$("dash").hidden=true;say("")}
+document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){show(b.dataset.go)}});
+function busy(f,on){f.querySelector("button[type=submit]").disabled=on}
+function nice(e){var m=(e&&e.message)||"Something went wrong. Please try again.";return /invalid login/i.test(m)?"Wrong email or password.":/not confirmed/i.test(m)?"Please confirm your email first. Check your inbox.":m}
+var back=location.origin+location.pathname;
+
+$("login").onsubmit=async function(e){e.preventDefault();busy(this,true);say("");
+var r=await sb.auth.signInWithPassword({email:$("le").value.trim(),password:$("lp").value});
+busy(this,false);if(r.error)return say(nice(r.error),"err");await sb.rpc("claim_session");loadDash()};
+
+$("register").onsubmit=async function(e){e.preventDefault();busy(this,true);say("");
+var r=await sb.auth.signUp({email:$("re").value.trim(),password:$("rp").value,options:{data:{full_name:$("rn").value.trim()},emailRedirectTo:back}});
+busy(this,false);
+if(r.error)return say(nice(r.error),"err");
+if(r.data.session){await sb.rpc("claim_session");loadDash()}else say("Almost done. We sent a confirmation link to your email. Open it, then log in.","ok")};
+
+$("forgot").onsubmit=async function(e){e.preventDefault();busy(this,true);say("");
+var r=await sb.auth.resetPasswordForEmail($("fe").value.trim(),{redirectTo:back});
+busy(this,false);
+say(r.error?nice(r.error):"If that email has an account, a reset link is on its way.",r.error?"err":"ok")};
+
+$("reset").onsubmit=async function(e){e.preventDefault();busy(this,true);say("");
+var r=await sb.auth.updateUser({password:$("np").value});
+busy(this,false);
+if(r.error)return say(nice(r.error),"err");
+recovering=false;loadDash()};
+
+$("out").onclick=function(){sb.auth.signOut()};
+
+async function loadDash(){
+var u=(await sb.auth.getUser()).data.user;if(!u)return show("login");
+$("authWrap").hidden=true;$("dash").hidden=false;
+var p=(await sb.from("profiles").select("full_name,role").eq("id",u.id).single()).data||{};
+$("hello").textContent="Welcome"+(p.full_name?", "+p.full_name:"");
+$("adm").hidden=p.role!=="admin";$("roleNote").textContent=p.role==="admin"?"You are signed in as the administrator.":"";
+var box=$("courses");box.textContent="";
+var en=await sb.from("enrollments").select("courses(id,title,description)");
+var list=((en.data)||[]).map(function(x){return x.courses}).filter(Boolean);
+if(en.error){box.innerHTML='<div class="empty"></div>';box.firstChild.textContent="Could not load your courses. Please refresh.";return}
+if(!list.length){box.innerHTML='<div class="empty"></div>';box.firstChild.textContent="You are not enrolled in any course yet. Dr. Zidan will add you to your course after you join.";return}
+var ls=(await sb.from("lessons").select("id,course_id")).data||[],pr=(await sb.from("lesson_progress").select("lesson_id")).data||[];
+var done={};pr.forEach(function(x){done[x.lesson_id]=1});
+list.forEach(function(c){
+var mine=ls.filter(function(l){return l.course_id===c.id}),d=mine.filter(function(l){return done[l.id]}).length,pc=mine.length?Math.round(d/mine.length*100):0;
+var el=document.createElement("a");el.className="card";el.href="course.html?id="+c.id;el.style.cssText="text-decoration:none;color:inherit;display:block";
+var h=document.createElement("h3");h.textContent=c.title;
+var q=document.createElement("p");q.textContent=c.description||"";
+var b=document.createElement("div");b.className="bar";var i=document.createElement("i");i.style.width=pc+"%";b.appendChild(i);
+var s=document.createElement("div");s.className="small";s.textContent=d+" of "+mine.length+" lessons complete";
+el.append(h,q,b,s);box.appendChild(el)})}
+
+sb.auth.onAuthStateChange(function(ev){
+if(ev==="PASSWORD_RECOVERY"){recovering=true;show("reset")}
+else if(ev==="SIGNED_IN"&&!recovering)setTimeout(loadDash,0);
+else if(ev==="SIGNED_OUT"){recovering=false;show("login")}});
+
+(async function(){
+var qp=new URLSearchParams(location.search);if(qp.get("mode")==="register")show("register");if(qp.get("kicked")){show("login");say("You were signed out because this account was opened on another device.","err")}
+var s=(await sb.auth.getSession()).data.session;
+if(s&&!recovering)loadDash()})();
+</script>
+</body>
+</html>
