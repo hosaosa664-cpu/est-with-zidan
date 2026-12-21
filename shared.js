@@ -1,8 +1,11 @@
 var sb=supabase.createClient("https://hwhwgwdgdfuxfmapjrfz.supabase.co","sb_publishable_PAkQLGRLgqjPqSQeMrFj8g_-xKqRuoH");
 function $(i){return document.getElementById(i)}
+function registeredDeviceToken(){var key="est_zidan_registered_device",token=localStorage.getItem(key);if(!token){var a=new Uint8Array(32);crypto.getRandomValues(a);token=Array.from(a).map(x=>x.toString(16).padStart(2,"0")).join("");localStorage.setItem(key,token)}return token}
 async function need(adminOnly){
 var u=(await sb.auth.getUser()).data.user;
 if(!u){location.href="account.html";return null}
+var lock=await sb.rpc("claim_session",{p_device_token:registeredDeviceToken()});
+if(lock.error){await sb.auth.signOut();location.href="account.html?deviceblocked=1";return null}
 var p=(await sb.from("profiles").select("full_name,email,role").eq("id",u.id).single()).data||{};
 if(adminOnly&&p.role!=="admin"){location.href="account.html";return null}
 return{user:u,p:p}}
