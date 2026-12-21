@@ -94,7 +94,7 @@ if(!students.length)box.append(mk("p","No students found.","muted"));
 async function refresh(){
 var c=await sb.from("courses").select("*").order("created_at");courses=c.data||[];
 students=(await sb.from("profiles").select("id,full_name,email,phone,school,parent_whatsapp,exam_target,has_taken_trials,trial_scores,previous_teachers,target_score,target_college,target_faculty,created_at").eq("role","student").order("created_at")).data||[];
-["course","grantCourse"].forEach(id=>option(el(id),courses,x=>x.title));
+["course","grantCourse"].forEach(id=>option(el(id),courses,x=>x.title));updateGrantExamDates();
 ["student","loginStudent"].forEach(id=>option(el(id),students,x=>(x.full_name||"Student")+" · "+(x.email||"no email")));await loadStudentInsights();await loadWeeklyReports();
 var box=el("courses");box.textContent="";courses.forEach(c=>{var d=mk("div",null,"row");d.append(mk("span",c.title+" · "+(c.is_published?"Visible":"Hidden")));var g=mk("span",null,"actions");g.append(btn(c.is_published?"Hide":"Publish",async()=>{var z=await sb.from("courses").update({is_published:!c.is_published}).eq("id",c.id);if(z.error)alert(z.error.message);refresh()}));d.append(g);box.append(d)});
 await loadSessions();await loadEnrollments();
