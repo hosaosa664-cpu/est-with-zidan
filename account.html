@@ -58,6 +58,7 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
 <label for="rp">Password (at least 8 characters)</label><input id="rp" type="password" autocomplete="new-password" minlength="8" required>
 <h2 style="font-size:20px;margin-top:24px">Your study plan</h2><p class="sub" style="margin-top:0">These details help Zidan recommend the right course and track your progress.</p>
 <label for="rphone">Your WhatsApp number</label><input id="rphone" type="tel" placeholder="+20..." required>
+<label for="rschool">School</label><input id="rschool" required>
 <label for="rexam">Which exam are you preparing for?</label><select id="rexam" required><option value="">Choose your exam</option><option>SAT</option><option>EST 1</option><option>EST 2</option><option>ACT 2</option><option>Other / Not sure yet</option></select>
 <label for="rtrials">Have you taken any trials or mock exams?</label><select id="rtrials" required><option value="">Choose one</option><option value="true">Yes</option><option value="false">No</option></select>
 <label for="rscores">Previous trial scores</label><textarea id="rscores" rows="2" placeholder="Include exam and date if possible"></textarea>
@@ -113,7 +114,7 @@ var r=await sb.auth.signInWithPassword({email:$("le").value.trim(),password:$("l
 busy(this,false);if(r.error)return say(nice(r.error),"err");await sb.rpc("claim_session");loadDash()};
 
 $("register").onsubmit=async function(e){e.preventDefault();busy(this,true);say("");
-var r=await sb.auth.signUp({email:$("re").value.trim(),password:$("rp").value,options:{data:{full_name:$("rn").value.trim(),phone:$("rphone").value.trim(),exam_target:$("rexam").value,has_taken_trials:$("rtrials").value,trial_scores:$("rscores").value.trim(),previous_teachers:$("rteachers").value.trim(),target_score:$("rtarget").value.trim(),target_college:$("rcollege").value.trim(),target_faculty:$("rfaculty").value.trim(),parent_whatsapp:$("rparent").value.trim()},emailRedirectTo:back}});
+var r=await sb.auth.signUp({email:$("re").value.trim(),password:$("rp").value,options:{data:{full_name:$("rn").value.trim(),phone:$("rphone").value.trim(),school:$("rschool").value.trim(),exam_target:$("rexam").value,has_taken_trials:$("rtrials").value,trial_scores:$("rscores").value.trim(),previous_teachers:$("rteachers").value.trim(),target_score:$("rtarget").value.trim(),target_college:$("rcollege").value.trim(),target_faculty:$("rfaculty").value.trim(),parent_whatsapp:$("rparent").value.trim()},emailRedirectTo:back}});
 busy(this,false);
 if(r.error)return say(nice(r.error),"err");
 if(r.data.session){await sb.rpc("claim_session");loadDash()}else say("Almost done. We sent a confirmation link to your email. Open it, then log in.","ok")};
