@@ -6,6 +6,7 @@
 <section class="card"><h2>Sessions, PDFs and quizzes</h2><label>Course</label><select id="course"></select><div class="grid"><div><label>Session number</label><input id="num" type="number" min="1" value="1"></div><div><label>Session title</label><input id="title" placeholder="e.g. Linear equations"></div><div><label>Module / topic</label><input id="module" placeholder="Optional topic"></div></div><label>Video URL (optional)</label><input id="video" type="url" placeholder="YouTube or Vimeo URL"><label>Session PDF (required)</label><input id="pdf" type="file" accept="application/pdf" required><p class="muted">PDF maximum 20 MB. Session 1 is free by default; later sessions are locked until payment is verified.</p><button class="btn" id="addSession">Add session</button><p id="sessionMsg" class="msg"></p><div id="sessions"></div>
 <hr><h3>Add quiz question to selected session</h3><label>Session</label><select id="quizSession"></select><label>Question</label><textarea id="qbody" rows="3"></textarea><div class="grid"><div><label>Choice A</label><input id="a0"></div><div><label>Choice B</label><input id="a1"></div><div><label>Choice C</label><input id="a2"></div><div><label>Choice D</label><input id="a3"></div></div><label>Correct answer</label><select id="answer"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select><label>Explanation (optional)</label><textarea id="explanation" rows="2"></textarea><button class="btn" id="addQuestion">Add quiz question</button><p id="quizMsg" class="msg"></p><div id="quizList"></div></section>
 <section class="card"><h2>Payment verification and course access</h2><p class="muted">Students arrange payment with you on WhatsApp. Only after you verify it, grant access here.</p><div class="grid"><div><label>Student</label><select id="student"></select></div><div><label>Course</label><select id="grantCourse"></select></div></div><button class="btn" id="grant">Verify payment & unlock course</button><p id="grantMsg" class="msg"></p><h3>Current enrollments</h3><div id="enrollments"></div></section>
+<section class="card"><h2>Student insights & progress</h2><p class="muted">New registrations, trial history, exam performance and course progress in one place.</p><div class="grid" id="insightStats"></div><div id="studentInsights"></div></section>
 <section class="card"><h2>Change student email or password</h2><label>Student</label><select id="loginStudent"></select><label>New email (optional)</label><input id="newEmail" type="email" placeholder="student@example.com"><label>New password (optional, minimum 8 characters)</label><input id="newPassword" type="password" minlength="8" placeholder="Leave blank to keep current password"><button class="btn" id="updateLogin">Save login changes</button><p id="loginMsg" class="msg"></p><p class="muted">Password is never displayed. Changes are applied securely through an admin-only server function.</p></section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="shared.js"></script><script>
@@ -13,11 +14,33 @@ var admin,students=[],courses=[],sessions=[];
 function el(id){return document.getElementById(id)}function msg(id,t,bad){el(id).textContent=t;el(id).className="msg"+(bad?" err":"")}
 function option(sel,items,label){sel.textContent="";items.forEach(x=>{var o=document.createElement("option");o.value=x.id;o.textContent=label(x);sel.append(o)})}
 function btn(text,fn){var b=mk("button",text,"btn alt sm");b.onclick=fn;return b}
+async function loadStudentInsights(){
+var stats=el("insightStats"),box=el("studentInsights");stats.textContent="";box.textContent="";
+var [ar,pr,er]=await Promise.all([sb.from("attempts").select("user_id,score,total,scaled_score,created_at"),sb.from("lesson_progress").select("user_id,lesson_id"),sb.from("enrollments").select("user_id,course_id,payment_verified")]);
+var attempts=ar.data||[],progress=pr.data||[],enroll=er.data||[];
+var cards=[["Students",students.length],["Exam attempts",attempts.length],["Verified enrollments",enroll.filter(x=>x.payment_verified).length],["Pending payments",enroll.filter(x=>!x.payment_verified).length]];
+cards.forEach(x=>{var d=mk("div",null,"card");d.append(mk("strong",String(x[1])));d.append(mk("div",x[0],"muted"));stats.append(d)});
+students.forEach(s=>{
+var mine=attempts.filter(x=>x.user_id===s.id),avg=mine.length?Math.round(mine.reduce((n,x)=>n+(x.total?100*x.score/x.total:0),0)/mine.length):null;
+var myEn=enroll.filter(x=>x.user_id===s.id),completed=progress.filter(x=>x.user_id===s.id).length;
+var d=mk("div",null,"row");var detail=mk("div");detail.style.flex="1";
+detail.append(mk("strong",s.full_name||s.email||"Student"));
+detail.append(mk("div","Exam: "+(s.exam_target||"Not specified")+" · Trials: "+(s.has_taken_trials===true?"Yes":s.has_taken_trials===false?"No":"—")+" · Target: "+(s.target_score||"—"),"muted"));
+detail.append(mk("div","Previous scores: "+(s.trial_scores||"—")+" · Tutors: "+(s.previous_teachers||"—"),"muted"));
+detail.append(mk("div","Target: "+(s.target_college||"—")+" / "+(s.target_faculty||"—"),"muted"));
+detail.append(mk("div","Attempts: "+mine.length+" · Average raw accuracy: "+(avg===null?"—":avg+"%")+" · Lessons completed: "+completed+" · Courses: "+myEn.length,"muted"));
+var actions=mk("span",null,"actions");
+if(s.phone)actions.append(btn("WhatsApp student",()=>window.open("https://wa.me/"+s.phone.replace(/\\D/g,""),"_blank","noopener")));
+if(s.parent_whatsapp)actions.append(btn("WhatsApp parent",()=>window.open("https://wa.me/"+s.parent_whatsapp.replace(/\\D/g,""),"_blank","noopener")));
+d.append(detail,actions);box.append(d)
+})
+if(ar.error||pr.error||er.error)box.append(mk("p","Some analytics could not be loaded. Check table permissions.","muted"));
+}
 async function refresh(){
 var c=await sb.from("courses").select("*").order("created_at");courses=c.data||[];
-students=(await sb.from("profiles").select("id,full_name,email").eq("role","student").order("created_at")).data||[];
+students=(await sb.from("profiles").select("id,full_name,email,phone,parent_whatsapp,exam_target,has_taken_trials,trial_scores,previous_teachers,target_score,target_college,target_faculty").eq("role","student").order("created_at")).data||[];
 ["course","grantCourse"].forEach(id=>option(el(id),courses,x=>x.title));
-["student","loginStudent"].forEach(id=>option(el(id),students,x=>(x.full_name||"Student")+" · "+(x.email||"no email")));
+["student","loginStudent"].forEach(id=>option(el(id),students,x=>(x.full_name||"Student")+" · "+(x.email||"no email")));await loadStudentInsights();
 var box=el("courses");box.textContent="";courses.forEach(c=>{var d=mk("div",null,"row");d.append(mk("span",c.title+" · "+(c.is_published?"Visible":"Hidden")));var g=mk("span",null,"actions");g.append(btn(c.is_published?"Hide":"Publish",async()=>{var z=await sb.from("courses").update({is_published:!c.is_published}).eq("id",c.id);if(z.error)alert(z.error.message);refresh()}));d.append(g);box.append(d)});
 await loadSessions();await loadEnrollments();
 }
