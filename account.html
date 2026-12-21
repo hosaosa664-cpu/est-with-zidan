@@ -155,7 +155,7 @@ $("out").onclick=function(){sb.auth.signOut()};
 
 async function loadDash(){
 initStudentNav("dashboard");
-var u=(await sb.auth.getUser()).data.user;if(!u)return show("login");var deviceCheck=await claimDevice();if(deviceCheck.error){await sb.auth.signOut();show("login");return say(deviceCheck.error.message,"err");}
+var u=(await sb.auth.getUser()).data.user;if(!u)return show("login");$("zidanMascot").hidden=true;var deviceCheck=await claimDevice();if(deviceCheck.error){await sb.auth.signOut();show("login");return say(deviceCheck.error.message,"err");}
 $("authWrap").hidden=true;$("dash").hidden=false;
 var p=(await sb.from("profiles").select("full_name,role").eq("id",u.id).single()).data||{};
 $("hello").textContent="Welcome"+(p.full_name?", "+p.full_name:"");
