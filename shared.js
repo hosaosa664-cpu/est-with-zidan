@@ -7,3 +7,29 @@ var p=(await sb.from("profiles").select("full_name,email,role").eq("id",u.id).si
 if(adminOnly&&p.role!=="admin"){location.href="account.html";return null}
 return{user:u,p:p}}
 function mk(tag,text,cls){var e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+
+function initStudentNav(active){
+if(document.getElementById("studentSide"))return;
+var items=[
+{label:"MAIN"},
+{href:"account.html",icon:"⌂",text:"Dashboard",id:"dashboard"},
+{href:"account.html#courses",icon:"▣",text:"My Courses",id:"courses"},
+{href:"bank.html",icon:"▤",text:"Question Bank",id:"bank"},
+{href:"exam.html",icon:"▣",text:"Practice Exams",id:"exams"},
+{href:"planner.html",icon:"▦",text:"Study Planner",id:"planner"},
+{label:"IMPROVE"},
+{href:"progress.html",icon:"↗",text:"My Progress",id:"progress"},
+{href:"mistakes.html",icon:"↶",text:"Mistake Review",id:"mistakes"},
+{href:"formulas.html",icon:"∑",text:"Formula Sheet",id:"formulas"},
+{label:"ACCOUNT"},
+{href:"account.html",icon:"◎",text:"My Profile",id:"profile"}
+];
+var side=document.createElement("aside");side.id="studentSide";side.setAttribute("aria-label","Student navigation");
+var brand=document.createElement("a");brand.className="sn-brand";brand.href="index.html";brand.innerHTML='EST with <span>Zidan</span>';side.appendChild(brand);
+items.forEach(function(x){if(x.label){var h=document.createElement("div");h.className="sn-label";h.textContent=x.label;side.appendChild(h);return}
+var a=document.createElement("a");a.href=x.href;a.dataset.nav=x.id;a.innerHTML='<span aria-hidden="true" style="width:18px;text-align:center;font-size:17px">'+x.icon+'</span><span>'+x.text+'</span>';if(active===x.id)a.className="active";side.appendChild(a)});
+var menu=document.createElement("button");menu.id="studentMenu";menu.type="button";menu.textContent="☰ Menu";menu.setAttribute("aria-expanded","false");
+menu.onclick=function(){var on=side.classList.toggle("open");menu.setAttribute("aria-expanded",String(on))};
+document.body.appendChild(side);document.body.appendChild(menu);document.body.classList.add("has-student-nav");
+document.addEventListener("click",function(e){if(window.innerWidth<=760&&side.classList.contains("open")&&!side.contains(e.target)&&e.target!==menu){side.classList.remove("open");menu.setAttribute("aria-expanded","false")}});
+}
