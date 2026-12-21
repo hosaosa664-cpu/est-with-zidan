@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <title>EST with Zidan</title>
@@ -180,6 +180,18 @@ body{background:var(--bg);color:var(--ink)}
 .band .card{background:color-mix(in srgb,var(--surface) 8%,var(--navy));border-color:#ffffff20;color:var(--onnavy)}
 .calculator .calc-result{background:linear-gradient(135deg,#5b5ce2,#8586f3);border-radius:18px;color:#fff}
 
+
+/* Mobile-first spacing and light theme: keep the first screen clear and welcoming. */
+@media(max-width:700px){
+ nav{padding:12px 0}
+ .hero .wrap{padding-top:34px;padding-bottom:38px}
+ .hero h1{font-size:clamp(34px,9vw,44px);line-height:1.08;max-width:12ch}
+ .hero p{font-size:16px;line-height:1.65;margin:14px 0 20px}
+ .cta{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .cta .btn{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:10px 12px;font-size:14px}
+ .plot{margin-top:4px}
+}
+@media(max-width:380px){.cta{grid-template-columns:1fr}.hero .wrap{padding-top:26px}}
 </style>
 </head>
 <body>
