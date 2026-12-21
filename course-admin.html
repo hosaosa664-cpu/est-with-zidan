@@ -74,7 +74,7 @@ if(ar.error||pr.error||lr.error){box.textContent="Could not load all report data
 var attempts=ar.data||[],practice=pr.data||[],progress=lr.data||[],quizAttempts=vq.data||[],topics=Object.fromEntries((qr.data||[]).map(q=>[q.id,q.topic]));
 box.textContent="";
 var from=new Date(start).toLocaleDateString(),to=new Date(end).toLocaleDateString(),periodStart=new Date(start).toISOString().slice(0,10),periodEnd=new Date(end).toISOString().slice(0,10);
-students.forEach(s=>{
+students.forEach(async s=>{
 var current=attempts.filter(a=>a.user_id===s.id&&a.created_at>=start),previous=attempts.filter(a=>a.user_id===s.id&&a.created_at<start),myQuizzes=quizAttempts.filter(q=>q.user_id===s.id);
 var pct=a=>a.total?100*a.score/a.total:null;
 var avg=list=>{var vals=list.map(pct).filter(x=>x!==null);return vals.length?vals.reduce((x,y)=>x+y,0)/vals.length:null};
