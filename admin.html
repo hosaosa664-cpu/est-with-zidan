@@ -82,18 +82,18 @@ note("m3",r.error?(r.error.code==="23505"?"Already enrolled.":r.error.message):"
 
 function resetExamForm(){editingExam=null;$("xt").value="";$("xm").value=35;$("xp").checked=false;$("scoreEnabled").checked=false;$("addX").textContent="Add exam";$("cancelX").style.display="none"}
 async function loadX(){
-var xr=await sb.from("exams").select("id,title,minutes_per_module,is_published,score_enabled").order("created_at");if(xr.error){note("m4","Could not load exams: "+xr.error.message,1);return}var xs=xr.data||[];
+var xr=await sb.from("exams").select("id,title,minutes_per_module,is_published,score_enabled,is_free").order("created_at");if(xr.error){note("m4","Could not load exams: "+xr.error.message,1);return}var xs=xr.data||[];
 var cr=await sb.from("questions").select("exam_id");if(cr.error){note("m5","Could not count questions: "+cr.error.message,1);return}var counts={};(cr.data||[]).forEach(function(q){counts[q.exam_id]=(counts[q.exam_id]||0)+1});
 var prev=$("qx").value;$("qx").textContent="";xs.forEach(function(x){var o=mk("option",x.title+" ("+(counts[x.id]||0)+" questions)");o.value=x.id;$("qx").append(o)});if(xs.some(function(x){return x.id===prev}))$("qx").value=prev;else{var withQs=xs.find(function(x){return counts[x.id]>0});if(withQs)$("qx").value=withQs.id}
 var xl=$("xl");xl.textContent="";
-xs.forEach(function(x){var r=mk("div",null,"row");r.appendChild(mk("span",x.title+(x.is_published?"":" (hidden)")+(x.score_enabled?" · 800-point scoring":"")+" · "+(counts[x.id]||0)+" questions"));
+xs.forEach(function(x){var r=mk("div",null,"row");r.appendChild(mk("span",x.title+(x.is_published?"":" (hidden)")+(x.is_free?" · FREE PUBLIC EXAM":"")+(x.score_enabled?" · 800-point scoring":"")+" · "+(counts[x.id]||0)+" questions"));
 var g=mk("span"),manage=mk("button","Questions","btn alt sm");manage.onclick=function(){$("qx").value=x.id;loadQ();$("qx").scrollIntoView({behavior:"smooth",block:"center"})};var ed=mk("button","Edit","btn alt sm");
 ed.onclick=function(){editingExam=x.id;$("xt").value=x.title;$("xm").value=x.minutes_per_module||35;$("xp").checked=!!x.is_published;$("scoreEnabled").checked=!!x.score_enabled;$("addX").textContent="Save exam changes";$("cancelX").style.display="inline-block";note("m4","Editing "+x.title)};
 var t=mk("button",x.is_published?"Hide":"Publish","btn alt sm");t.style.marginLeft="6px";
 t.onclick=async function(){var z=await sb.from("exams").update({is_published:!x.is_published}).eq("id",x.id);if(z.error)return note("m4",z.error.message,1);loadX()};
 var d=mk("button","Delete","btn alt sm");d.style.marginLeft="6px";
 d.onclick=async function(){if(confirm("Delete this exam and its questions?")){var z=await sb.from("exams").delete().eq("id",x.id);if(z.error)return note("m4",z.error.message,1);if(editingExam===x.id)resetExamForm();loadX()}};
-g.append(manage,ed,t,d);r.appendChild(g);xl.appendChild(r)});
+var free=mk("button",x.is_free?"Make premium":"Make free","btn alt sm");free.style.marginLeft="6px";free.onclick=async function(){var z=await sb.from("exams").update({is_free:!x.is_free}).eq("id",x.id);if(z.error)return note("m4",z.error.message,1);loadX()};g.append(manage,ed,t,free,d);r.appendChild(g);xl.appendChild(r)});
 loadQ()}
 function resetQuestionForm(){editingQuestion=null;currentQuestionImage=null;["qb","qe","qc0","qc1","qc2","qc3"].forEach(function(i){$(i).value=""});$("qm").value=1;$("qa").value="0";$("qi").value="";$("qip").textContent="";$("addQ").textContent="Add question";$("cancelQ").style.display="none"}
 async function loadQ(){var ql=$("ql");ql.textContent="";var id=$("qx").value;if(!id)return;
