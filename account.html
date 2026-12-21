@@ -90,10 +90,11 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
 <div class="top"><a class="logo" href="index.html" style="margin:0">EST with <span>Zidan</span></a><button class="btn alt" id="out">Log out</button></div>
 <h1 id="hello">Welcome</h1>
 <p class="sub" id="roleNote" style="margin-top:0"></p><p><a class="btn alt" id="adm" href="admin.html" hidden style="width:auto;display:inline-block;margin:0">Open admin area</a></p>
-<section style="margin-top:22px"><h2 style="font-size:24px">My courses</h2><p class="sub" style="margin-top:0">Your enrolled courses are here. Select a course to continue your lessons.</p><div id="courses" class="courses"></div></section>
-<p class="small" style="margin-top:18px">Account security: this student account is registered to one device. To change devices, contact Zidan for approval.</p><nav aria-label="Study tools" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:22px"><a class="btn alt" href="exam.html" style="text-decoration:none">Practice exams</a><a class="btn alt" href="bank.html" style="text-decoration:none">Question bank</a><a class="btn alt" href="progress.html" style="text-decoration:none">My progress</a></nav>
-<details style="margin-top:22px"><summary style="font-weight:700;cursor:pointer;padding:12px 0">My performance</summary><div id="myPerformance" class="courses"><div class="empty">Your exam and question-bank results will appear here after you practise.</div></div></details>
-<details style="margin-top:10px"><summary style="font-weight:700;cursor:pointer;padding:12px 0">Explore other courses</summary><p class="sub" style="margin-top:0">Your first session is free. To unlock the remaining sessions, arrange payment through WhatsApp and ask Zidan to verify it.</p><div id="catalog" class="courses"></div></details>
+<p><a class="btn" href="exam.html" style="width:auto;display:inline-block;margin:0;text-decoration:none">Practice exams</a> <a class="btn alt" href="bank.html" style="display:inline-block;margin:0 0 0 8px;text-decoration:none">Question bank</a></p>
+<h2 style="margin-top:28px;font-size:24px">Your performance</h2><div id="myPerformance" class="courses"><div class="empty">Your exam and question-bank results will appear here after you practise.</div></div>
+<h2 style="margin-top:28px;font-size:24px">Your courses</h2>
+<div id="courses" class="courses"></div>
+<h2 style="margin-top:28px;font-size:24px">Available courses</h2><p class="sub" style="margin-top:0">Your first session is free. To unlock the remaining sessions, arrange payment through WhatsApp and ask Zidan to verify it.</p><div id="catalog" class="courses"></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -160,7 +161,7 @@ publicCourses.forEach(function(course){
  if(course.price_egp){var price=document.createElement("p");price.style.cssText="margin:8px 0;font-weight:700;color:var(--ink)";price.textContent="EGP "+course.price_egp.toLocaleString()+" "+(course.original_price_egp?" · 25% OFF (was EGP "+course.original_price_egp.toLocaleString()+")":"");card.append(h,p);card.appendChild(price)}else{card.append(h,p)}card.append(preview,request);catalog.appendChild(card)
 });
 var en=await sb.from("enrollments").select("payment_verified,expires_at,suspended,courses(id,title,description)");
-var list=((en.data)||[]).map(function(x){return {course:x.courses,payment_verified:x.payment_verified,expires_at:x.expires_at,suspended:x.suspended}}).filter(function(x){return !!x.course});
+var seenCourses={};var list=((en.data)||[]).map(function(x){return {course:x.courses,payment_verified:x.payment_verified,expires_at:x.expires_at,suspended:x.suspended}}).filter(function(x){if(!x.course||seenCourses[x.course.id])return false;seenCourses[x.course.id]=true;return true});
 if(en.error){box.innerHTML='<div class="empty"></div>';box.firstChild.textContent="Could not load your courses. Please refresh.";return}
 if(!list.length){box.innerHTML='<div class="empty"></div>';box.firstChild.textContent="You are not enrolled in any course yet. Dr. Zidan will add you to your course after you join.";return}
 var ls=(await sb.from("lessons").select("id,course_id")).data||[],pr=(await sb.from("lesson_progress").select("lesson_id")).data||[];
