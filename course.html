@@ -17,7 +17,7 @@ isGuest=!session;
 if(session){
  me=await need(false);if(!me)return;
  var prof=await sb.from("profiles").select("full_name,phone,parent_whatsapp").eq("id",me.user.id).maybeSingle();
- var p=prof.data||{},names=(p.full_name||"Student").trim().split(/\\s+/).slice(0,2).join(" ");
+ var p=prof.data||{},names=(p.full_name||"Student").trim().split(/\s+/).slice(0,2).join(" ");
  studentLabel=names+" · Student: "+(p.phone||"Not provided")+" · Parent: "+(p.parent_whatsapp||"Not provided");
  initStudentNav("courses");
 }else{me=null;studentLabel="Free course preview";}
