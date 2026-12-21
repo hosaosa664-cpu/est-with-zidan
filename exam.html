@@ -29,6 +29,7 @@ mark{background:var(--hi);color:#0e1a36}
 dialog{border:2px solid var(--ink);border-radius:14px;background:var(--surface);color:var(--ink);width:92%;max-width:460px}
 dialog::backdrop{background:rgba(5,10,25,.6)}
 
+.review-question{margin:14px 0;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}.review-question .q{margin:12px 0}.review-question table{width:100%;border-collapse:collapse;margin:14px 0;font:500 15px/1.45 "DM Sans",sans-serif}.review-question th,.review-question td{border:1px solid var(--line);padding:9px 11px;text-align:center}.review-question th{background:var(--hi);font-weight:700}.review-question .review-status{font-weight:700;margin:12px 0 6px}.review-question .answer-line{padding:10px 12px;border-radius:9px;background:var(--bg);margin:7px 0}.review-question .explanation{border-left:3px solid var(--blue);background:var(--bg);padding:13px 15px;border-radius:0 9px 9px 0;margin-top:12px}.review-question .explanation strong{display:block;margin-bottom:5px}.review-question .review-status.correct{color:#26804a}.review-question .review-status.incorrect{color:#b44b46}.review-question .review-status.unanswered{color:var(--muted)}
 .exam-categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0}.exam-category{display:flex;flex-direction:column;gap:7px;text-decoration:none;color:var(--ink);min-height:165px}.exam-category .exam-icon{font-size:28px}.exam-category h3{margin:0}.exam-category p{margin:0;color:var(--muted);font-size:14px}.exam-category strong{margin-top:auto;color:var(--blue);font-size:13px}.exam-category.active{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 15%,transparent)}.exam-list-card{margin:12px 0}.exam-list-card .tag{display:inline-block;background:var(--hi);color:var(--ink);padding:4px 9px;border-radius:99px;font-size:11px;font-weight:800;margin-bottom:8px}.exam-empty{margin-top:12px;padding:26px;border-style:dashed;color:var(--muted)}@media(max-width:760px){.exam-categories{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:380px){.exam-categories{grid-template-columns:1fr}}
 </style></head>
 <body>
@@ -121,11 +122,14 @@ if(r.error){A.textContent="";var e=mk("div",null,"card"),rb=mk("button","Try aga
 var s=r.data.score,T=r.data.total,K={};r.data.keys.forEach(function(k){K[k.id]=k});
 A.textContent="";var c=mk("div",null,"card"),a=mk("a","Back to exams","btn");a.href="exam.html";
 c.append(mk("h1",s+" / "+T),mk("p",Math.round(s/T*100)+"% correct on "+ex.title,"muted"));if(r.data.score_enabled&&r.data.scaled_score!=null){c.append(mk("div",r.data.scaled_score+" / 800","score-display"));c.append(mk("p","SAT-style practice score · 10-point intervals","muted"))}c.append(a);if(!me){var join=mk("a","Create an account to save your progress","btn alt");join.href="account.html?mode=register";join.style.marginLeft="8px";c.append(join)}A.append(c);
-qs.forEach(function(q,i){var d=mk("div",null,"card"),u=ans[q.id],k=K[q.id]||{};
-d.append(mk("b",(i+1)+". "+(u===k.answer?"Correct":u==null?"Not answered":"Incorrect")),mk("div",q.body,"q"));
+qs.forEach(function(q,i){var d=mk("section",null,"review-question"),u=ans[q.id],k=K[q.id]||{},status=u===k.answer?"Correct":u==null?"Not answered":"Incorrect";
+d.append(mk("div",(i+1)+". "+status,"review-status "+(status==="Correct"?"correct":status==="Incorrect"?"incorrect":"unanswered")));
+var body=mk("div",null,"q");body.innerHTML=q.body||"";d.append(body);
 if(q.image_url){var qi=mk("img");qi.src=q.image_url;qi.alt="Question graph or diagram";qi.loading="lazy";qi.style.cssText="display:block;max-width:100%;max-height:460px;object-fit:contain;margin:10px 0 18px;border-radius:10px";d.append(qi)}
-d.append(mk("p","Your answer: "+(u==null?"none":"ABCD"[u])+". Correct answer: "+"ABCD"[k.answer]+".","muted"));
-if(k.explanation)d.append(mk("p",k.explanation));A.append(d);mm(d)})}
+var ua=u==null?"Not answered":("ABCD"[u]+". "+(q.choices[u]||""));var ca=k.answer==null?"Not available":("ABCD"[k.answer]+". "+(q.choices[k.answer]||""));
+d.append(mk("div","Your answer: "+ua,"answer-line"),mk("div","Correct answer: "+ca,"answer-line"));
+if(k.explanation){var exBox=mk("div",null,"explanation");exBox.append(mk("strong","Explanation"),mk("div",k.explanation));d.append(exBox)}else{var pending=mk("div",null,"explanation");pending.append(mk("strong","Explanation"),mk("div","A worked explanation is being prepared for this question."));d.append(pending)}
+A.append(d);mm(d)})}
 
 function hlSel(){if(!sat||!hl)return;var s=getSelection();if(!s||!s.rangeCount||s.isCollapsed)return;
 var range=s.getRangeAt(0),body=$("qb").querySelector(".q");if(!body||!body.contains(range.commonAncestorContainer))return;
