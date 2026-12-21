@@ -27,7 +27,7 @@ var mine=attempts.filter(x=>x.user_id===s.id),avg=mine.length?Math.round(mine.re
 var myEn=enroll.filter(x=>x.user_id===s.id),completed=progress.filter(x=>x.user_id===s.id).length;
 var d=mk("div",null,"row");var detail=mk("div");detail.style.flex="1";
 detail.append(mk("strong",s.full_name||s.email||"Student"));
-detail.append(mk("div","Registered: "+(s.created_at?new Date(s.created_at).toLocaleDateString():"—")+" · Exam: "+(s.exam_target||"Not specified")+" · Trials: "+(s.has_taken_trials===true?"Yes":s.has_taken_trials===false?"No":"—")+" · Target: "+(s.target_score||"—"),"muted"));
+detail.append(mk("div","Registered: "+(s.created_at?new Date(s.created_at).toLocaleDateString():"—")+" · School: "+(s.school||"—")+" · Exam: "+(s.exam_target||"Not specified")+" · Trials: "+(s.has_taken_trials===true?"Yes":s.has_taken_trials===false?"No":"—")+" · Target: "+(s.target_score||"—"),"muted"));
 detail.append(mk("div","Previous scores: "+(s.trial_scores||"—")+" · Tutors: "+(s.previous_teachers||"—"),"muted"));
 detail.append(mk("div","Target: "+(s.target_college||"—")+" / "+(s.target_faculty||"—"),"muted"));
 detail.append(mk("div","Attempts: "+mine.length+" · Average raw accuracy: "+(avg===null?"—":avg+"%")+" · Lessons completed: "+completed+" · Courses: "+myEn.length,"muted"));
@@ -40,7 +40,7 @@ if(ar.error||pr.error||er.error)box.append(mk("p","Some analytics could not be l
 }
 async function refresh(){
 var c=await sb.from("courses").select("*").order("created_at");courses=c.data||[];
-students=(await sb.from("profiles").select("id,full_name,email,phone,parent_whatsapp,exam_target,has_taken_trials,trial_scores,previous_teachers,target_score,target_college,target_faculty,created_at").eq("role","student").order("created_at")).data||[];
+students=(await sb.from("profiles").select("id,full_name,email,phone,school,parent_whatsapp,exam_target,has_taken_trials,trial_scores,previous_teachers,target_score,target_college,target_faculty,created_at").eq("role","student").order("created_at")).data||[];
 ["course","grantCourse"].forEach(id=>option(el(id),courses,x=>x.title));
 ["student","loginStudent"].forEach(id=>option(el(id),students,x=>(x.full_name||"Student")+" · "+(x.email||"no email")));await loadStudentInsights();
 var box=el("courses");box.textContent="";courses.forEach(c=>{var d=mk("div",null,"row");d.append(mk("span",c.title+" · "+(c.is_published?"Visible":"Hidden")));var g=mk("span",null,"actions");g.append(btn(c.is_published?"Hide":"Publish",async()=>{var z=await sb.from("courses").update({is_published:!c.is_published}).eq("id",c.id);if(z.error)alert(z.error.message);refresh()}));d.append(g);box.append(d)});
