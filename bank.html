@@ -54,10 +54,15 @@ var r=await sb.from("questions").select("id,body,choices,image_url,topic").is("e
 if(r.error){$("count").textContent="Could not load the question bank: "+r.error.message;return}
 allQuestions=r.data||[];
 var topicNames=["Algebra","Advanced Math","Problem-Solving and Data Analysis","Geometry and Trigonometry"];
-var algebraSkills=["Linear equations in one variable","Linear equations in two variables","Linear functions","Systems of two linear equations","Linear inequalities in one variable","Linear inequalities in two variables"];
+var skillsByTopic={
+"Algebra":["Linear equations in one variable","Linear equations in two variables","Linear functions","Systems of two linear equations","Linear inequalities in one variable","Linear inequalities in two variables"],
+"Advanced Math":["Equivalent expressions","Nonlinear equations in one variable","Systems of equations in two variables","Nonlinear functions","Quadratic equations","Quadratic functions","Polynomial operations and factoring","Exponential and radical expressions"],
+"Problem-Solving and Data Analysis":["Ratios, rates and proportions","Percentages","Units and unit conversions","Data distributions and plots","Mean, median, mode and range","Measures of variability","Scatterplots and lines of best fit","Probability","Two-way tables","Study design and statistical claims"],
+"Geometry and Trigonometry":["Area and volume","Lines, angles and parallel lines","Triangle properties and similarity","Right triangles and the Pythagorean theorem","Sine, cosine and tangent","Circles and arcs","Coordinate geometry"]
+};
 function refreshFilters(){var d=$("domain"),old=d.value;d.textContent="";var all=mk("option","All domains");all.value="";d.append(all);var m=mk("option","Math");m.value="Math";d.append(m);if(old==="Math")d.value=old;refreshTopics()}
 function refreshTopics(){var t=$("topic"),old=t.value;t.textContent="";var all=mk("option","All topics");all.value="";t.append(all);topicNames.forEach(function(x){var o=mk("option",x);o.value=x;t.append(o)});if(topicNames.includes(old))t.value=old;refreshSkills()}
-function refreshSkills(){var s=$("skill"),old=s.value;s.textContent="";var all=mk("option","All skills");all.value="";s.append(all);if(!$("topic").value||$("topic").value==="Algebra")algebraSkills.forEach(function(x){var o=mk("option",x);o.value=x;s.append(o)});if(algebraSkills.includes(old))s.value=old}
+function refreshSkills(){var s=$("skill"),old=s.value,topic=$("topic").value;s.textContent="";var all=mk("option","All skills");all.value="";s.append(all);(topic?skillsByTopic[topic]||[]:Object.keys(skillsByTopic).flatMap(function(k){return skillsByTopic[k]})).forEach(function(x){var o=mk("option",x);o.value=x;s.append(o)});if(Array.from(s.options).some(function(o){return o.value===old}))s.value=old}
 var logs=await sb.from("practice_log").select("question_id,correct,created_at").order("created_at",{ascending:false});
 if(!logs.error)(logs.data||[]).forEach(function(x){if(x.question_id){if(!history[x.question_id])history[x.question_id]={total:0,wrong:0};history[x.question_id].total++;if(!x.correct)history[x.question_id].wrong++;if(!latest[x.question_id])latest[x.question_id]=x}});
 refreshFilters();$("search").oninput=render;$("examType").onchange=function(){$("domain").value="";refreshFilters();render()};$("domain").onchange=function(){$("topic").value="";refreshTopics();render()};$("topic").onchange=function(){$("skill").value="";refreshSkills();render()};$("skill").onchange=render;$("status").onchange=render;render()}
