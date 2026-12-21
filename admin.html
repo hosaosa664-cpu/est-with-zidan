@@ -113,8 +113,8 @@ $("cancelX").onclick=resetExamForm;
 $("cancelQ").onclick=resetQuestionForm;
 $("addX").onclick=async function(){var t=$("xt").value.trim();if(!t)return note("m4","Enter a title.",1);
 var payload={title:t,company:"EST with Zidan",minutes_per_module:+$("xm").value||35,is_published:$("xp").checked};
-var r=editingExam?await sb.from("exams").update(payload).eq("id",editingExam):await sb.from("exams").insert(payload);
-if(r.error)return note("m4",r.error.message,1);resetExamForm();note("m4",editingExam?"Exam updated.":"Exam added.");loadX()};
+var wasEditing=!!editingExam,r=editingExam?await sb.from("exams").update(payload).eq("id",editingExam):await sb.from("exams").insert(payload);
+if(r.error)return note("m4",r.error.message,1);resetExamForm();note("m4",wasEditing?"Exam updated.":"Exam added.");loadX()};
 $("qi").onchange=function(){var f=this.files&&this.files[0];if(!f)return;
 if(!["image/png","image/jpeg","image/webp","image/gif"].includes(f.type)||f.size>8*1024*1024){this.value="";return note("m5","Choose a PNG, JPG, WEBP or GIF image under 8 MB.",1)}
 $("qip").textContent="";var im=mk("img");im.src=URL.createObjectURL(f);im.alt="Question image preview";im.style.cssText="display:block;max-width:100%;max-height:220px;object-fit:contain;margin:8px 0;border:1px solid var(--line);border-radius:10px";$("qip").append(im)};
