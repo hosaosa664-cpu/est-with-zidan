@@ -54,6 +54,7 @@ section h2{font-size:clamp(28px,4vw,40px);margin-bottom:12px}
 .band .card{background:#142346;border-color:#25396b;color:var(--onnavy)}
 .band .card p{color:#b8c4de}
 .soon{border-style:dashed;text-align:center;color:var(--muted)}
+.eyebrow{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin-bottom:14px}.hero .eyebrow{background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:5px 12px}.course-card{display:flex;flex-direction:column;min-height:100%}.course-card .course-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:18px}.course-card .course-actions .btn{font-size:14px;padding:9px 12px}.course-card .price{font:800 26px "Bricolage Grotesque";margin:12px 0 2px}.course-card .old{color:var(--muted);text-decoration:line-through;font-size:14px}.course-card .tag{align-self:flex-start}.feature-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.feature-row .card{padding:18px}.steps{counter-reset:step}.steps .card{position:relative;padding-top:48px}.steps .card:before{counter-increment:step;content:counter(step);position:absolute;top:14px;left:18px;width:25px;height:25px;border-radius:8px;background:var(--hi);color:#0e1a36;font-weight:800;text-align:center}.calculator{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}.calc-result{background:var(--navy);color:var(--onnavy);border-radius:14px;padding:22px}.calc-result p{color:#b8c4de}.calc-result strong{font-size:28px}.calc-result .btn{margin-top:12px}@media(max-width:700px){.feature-row,.calculator{grid-template-columns:1fr}}
 .final{text-align:center}
 .final .cta{justify-content:center}
 footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:15px}
@@ -72,9 +73,9 @@ dialog h3{margin-bottom:10px;font-size:24px}
 </div>
 <div class="wrap" id="top">
 <div>
-<h1>Math that gets you the score, one clear step at a time.</h1>
-<p>Recorded lessons, printable notes, a topic-by-topic question bank and timed mock exams for the SAT and EST math sections, taught by Dr. Hamza Zidan.</p>
-<div class="cta"><a class="btn hi" href="account.html?mode=register">Create a free account</a><a class="btn alt" href="#courses">See the courses</a></div>
+<span class="eyebrow">SAT · EST · ACT 2 Math preparation</span><h1>Walk into your exam knowing exactly what to do.</h1>
+<p>Learn with structured video sessions, lesson materials, topic-based practice and timed exams. Study with Dr. Hamza Zidan and review your mistakes as you improve.</p>
+<div class="cta"><a class="btn hi" href="account.html?mode=register">Create a free account</a><a class="btn alt" href="#courses">Explore courses</a><a class="btn alt" href="#free">Try a free session</a></div>
 </div>
 <div class="plot" aria-label="A parabola on a graph with a practice question">
 <svg viewBox="0 0 320 200" role="img" aria-label="Graph of a parabola crossing the x-axis at two points">
@@ -89,7 +90,7 @@ dialog h3{margin-bottom:10px;font-size:24px}
 </header>
 
 <section id="about"><div class="wrap about">
-<div class="photo">Your photo goes here</div>
+<div class="photo" style="border-style:solid;background:var(--surface)"><div><strong style="font:800 42px Bricolage Grotesque;color:var(--blue)">Z</strong><p style="margin:0">EST with Zidan</p></div></div>
 <div><h2>Hi, I'm Dr. Hamza Zidan.</h2>
 <p class="lead" style="margin-bottom:14px">I teach EST and SAT math. My lessons start from the question you will actually see on test day, then work backwards to the idea behind it.</p>
 <p style="color:var(--muted);margin:0">My approach: understand the method first, practice it until it is quick, and review every mistake until it stops repeating.</p></div>
@@ -108,22 +109,18 @@ dialog h3{margin-bottom:10px;font-size:24px}
 <section class="band" id="courses"><div class="wrap">
 <h2>Courses</h2>
 <p class="lead">Choose your course. Every course includes one free introductory session; full access is activated after WhatsApp payment verification.</p>
-<div class="grid g4">
-<div class="card" style="position:relative;border:2px solid var(--hi);box-shadow:5px 5px 0 var(--hi)"><span class="tag">25% OFF · Limited offer</span><h3>EST 1</h3><p>Structured EST preparation with session PDFs and quizzes.</p><p style="margin-top:12px"><strong style="font-size:25px;color:var(--onnavy)">EGP 1,875</strong> <span style="text-decoration:line-through;opacity:.7">EGP 2,500</span></p><p style="margin-top:8px">One free session. WhatsApp to arrange payment and request access.</p><a class="btn hi" style="margin-top:14px" href="https://wa.me/201035152547?text=Hi%20Zidan%2C%20I%27m%20interested%20in%20the%20EST%201%20course%20(25%25%20off%20at%20EGP%201%2C875).">Get EST 1</a></div>
-<div class="card"><span class="tag">Free first session</span><h3>SAT</h3><p>Digital SAT Math lessons, practice and session quizzes.</p></div>
-<div class="card" style="border:2px solid var(--hi);box-shadow:5px 5px 0 var(--hi)"><span class="tag">25% OFF · Limited offer</span><h3>EST 2</h3><p>Focused EST 2 preparation, notes and quizzes.</p><p style="margin-top:12px"><strong style="font-size:25px;color:var(--onnavy)">EGP 1,875</strong> <span style="text-decoration:line-through;opacity:.7">EGP 2,500</span></p><p style="margin-top:8px">One free session. WhatsApp to arrange payment and request access.</p><a class="btn hi" style="margin-top:14px" href="https://wa.me/201035152547?text=Hi%20Zidan%2C%20I%27m%20interested%20in%20the%20EST%202%20course%20(25%25%20off%20at%20EGP%201%2C875).">Get EST 2</a></div>
-<div class="card"><span class="tag">Free first session</span><h3>ACT 2</h3><p>ACT 2 preparation organized into guided sessions.</p></div>
-</div>
-<p style="margin-top:22px"><a class="btn hi" href="account.html?mode=register">Create an account to preview a course</a></p></div></section>
+<div class="grid g4" id="courseGrid"><div class="card">Loading available courses…</div></div>
+<p style="margin-top:20px;color:#b8c4de">Preview a free session before deciding. No payment is needed to watch the preview.</p></div></section>
 
 <section id="free"><div class="wrap">
 <h2>Free resources</h2>
 <p class="lead">Try the teaching style before you enroll.</p>
-<div class="grid g3">
-<div class="card soon"><h3>Sample lesson</h3><p>Your free video will appear here.</p></div>
-<div class="card soon"><h3>Formula sheet</h3><p>Your free PDF will appear here.</p></div>
-<div class="card soon"><h3>Starter quiz</h3><p>A short free quiz will appear here.</p></div>
-</div></div></section>
+<div class="feature-row">
+<div class="card"><span class="tag">01 · Watch</span><h3>Try a real lesson</h3><p>Open any course and watch its free introductory session before paying.</p></div>
+<div class="card"><span class="tag">02 · Explore</span><h3>See how the course works</h3><p>Preview the session structure and see what is included in the learning platform.</p></div>
+<div class="card"><span class="tag">03 · Decide</span><h3>Join when you're ready</h3><p>Contact Zidan on WhatsApp to arrange payment and activate the remaining sessions.</p></div>
+</div>
+<p style="margin-top:20px"><a class="btn hi" href="#courses">Choose a free course preview</a></p></div></section>
 
 <section style="padding-top:0"><div class="wrap">
 <h2>What students say</h2>
@@ -139,5 +136,17 @@ dialog h3{margin-bottom:10px;font-size:24px}
 
 <footer><div class="wrap">© EST with Zidan. All rights reserved.</div></footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function(){
+var db=supabase.createClient("https://hwhwgwdgdfuxfmapjrfz.supabase.co","sb_publishable_PAkQLGRLgqjPqSQeMrFj8g_-xKqRuoH"),courses=[];
+var grid=document.getElementById("courseGrid"),select=document.getElementById("calcCourse");
+function money(n){return "EGP "+Number(n).toLocaleString("en-US")}
+function renderCourse(c){var card=document.createElement("article");card.className="card course-card";var tag=document.createElement("span");tag.className="tag";tag.textContent=c.free_session_count>0?"Free first session":"Course preview";var h=document.createElement("h3");h.textContent=c.title;var p=document.createElement("p");p.textContent=c.description||"Structured preparation with guided lessons and practice.";var count=document.createElement("p");count.style.marginTop="12px";count.textContent=(c.lesson_count||0)+" sessions · "+(c.free_session_count||0)+" free preview";card.append(tag,h,p,count);if(c.price_egp){var price=document.createElement("div");price.className="price";price.textContent=money(c.price_egp);card.append(price);if(c.original_price_egp){var old=document.createElement("div");old.className="old";old.textContent=money(c.original_price_egp);card.append(old)}}else{var priceText=document.createElement("p");priceText.style.marginTop="12px";priceText.style.fontWeight="700";priceText.textContent="Contact for pricing";card.append(priceText)}var actions=document.createElement("div");actions.className="course-actions";var preview=document.createElement("a");preview.className="btn hi";preview.href="course.html?id="+encodeURIComponent(c.id);preview.textContent="Watch free preview";var wa=document.createElement("a");wa.className="btn alt";wa.href="https://wa.me/201035152547?text="+encodeURIComponent("Hi Zidan, I'm interested in the "+c.title+" course. Please send me the course and payment details.");wa.target="_blank";wa.rel="noopener";wa.textContent="Ask about course";actions.append(preview,wa);card.append(actions);grid.append(card)}
+function updateCalc(){var c=courses.find(x=>x.id===select.value);if(!c)return;document.getElementById("calcDescription").textContent=c.description||"Guided course sessions with learning materials and practice.";document.getElementById("calcSessions").textContent=c.lesson_count||0;document.getElementById("calcFree").textContent=c.free_session_count||0;document.getElementById("calcPrice").textContent=c.price_egp?money(c.price_egp):"Contact for price";document.getElementById("calcSaving").textContent=c.original_price_egp&&c.price_egp?"You save "+money(c.original_price_egp-c.price_egp)+" compared with the listed original price.": "Ask on WhatsApp for current pricing.";document.getElementById("calcPreview").href="course.html?id="+encodeURIComponent(c.id);document.getElementById("calcPreview").textContent="Preview "+c.title}
+select.addEventListener("change",updateCalc);
+db.rpc("get_public_course_catalog").then(function(r){if(r.error)throw r.error;courses=r.data||[];grid.textContent="";select.textContent="";if(!courses.length){grid.textContent="No published courses are available right now.";return}courses.forEach(function(c){renderCourse(c);var o=document.createElement("option");o.value=c.id;o.textContent=c.title;select.append(o)});updateCalc()}).catch(function(){grid.textContent="Courses could not be loaded. Please refresh or contact Zidan."});
+})();
+</script>
 </body>
 </html>
