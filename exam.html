@@ -124,7 +124,7 @@ var range=s.getRangeAt(0),body=$("qb").querySelector(".q");if(!body||!body.conta
 try{var mark=document.createElement("mark");mark.appendChild(range.extractContents());range.insertNode(mark);body.normalize();highlighted[mods[mi][qi].id]=body.innerHTML;s.removeAllRanges()}catch(e){/* Keep the selection unchanged if it cannot be highlighted safely. */}}
 A.addEventListener("mouseup",hlSel);A.addEventListener("touchend",function(){setTimeout(hlSel,50)});
 
-(async function(){me=await need(false);if(!me)return;
+(async function(){me=await need(false);if(!me)return;initStudentNav("exams");
 REF.forEach(function(t){$("rf").append(mk("p",t))});mm($("rf"));
 $("cx").onclick=function(){$("calc").hidden=true};$("nc").onclick=function(){$("nv").close()};
 $("nf").onclick=function(){if(confirm("Finish this module? You cannot come back to it."))endMod()};
