@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Question Bank | EST with Zidan</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.hero{padding:24px;border-radius:16px;background:var(--ink);color:var(--bg);margin:18px 0}.hero p{color:inherit;opacity:.75;margin:6px 0 0}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.filters input,.filters select{width:100%;min-width:0}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.qbody{font:18px/1.7 Georgia,serif;white-space:pre-wrap;margin:14px 0}
+.choice{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:12px;margin:8px 0;font:16px/1.5 Georgia,serif;cursor:pointer}
+.choice:disabled{cursor:default;opacity:1}.choice.good{border-color:#16834a;background:#e9f8ef;color:#123}.choice.bad{border-color:#c33;background:#fff0ef;color:#511}
+.feedback{padding:12px;border-radius:10px;background:var(--bg);margin-top:12px}
+.pill{display:inline-block;padding:3px 9px;border-radius:99px;background:var(--grid);font-size:12px;font-weight:700;margin-right:6px}
+@media(max-width:520px){.filters{grid-template-columns:1fr}}
+</style></head><body><main class="wrap wide">
+<div class="top"><a class="logo" href="index.html">EST with <span>Zidan</span></a><a class="btn alt sm" href="account.html">Dashboard</a></div>
+<div class="hero"><h1>Question Bank</h1><p>Build your skills topic by topic. Practice, check explanations, and revisit questions you missed.</p></div>
+<div class="card"><div class="filters">
+<input id="search" placeholder="Search questions..." aria-label="Search questions">
+<select id="topic" aria-label="Filter by SAT topic"><option value="">All SAT topics</option></select>
+<select id="status" aria-label="Filter by question status"><option value="all">All questions</option><option value="wrong">Questions I got wrong</option><option value="unanswered">Not attempted yet</option><option value="correct">Answered correctly</option></select>
+</div><p class="muted" id="count">Loading question bank…</p></div>
+<div id="questions"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="shared.js"></script>
+<script>
+var me,allQuestions=[],latest={},answered={};
+function esc(s){return String(s||"")}
+function render(){
+var term=$("search").value.trim().toLowerCase(),topic=$("topic").value,status=$("status").value;
+var list=allQuestions.filter(function(q){var t=latest[q.id];return(!topic||q.topic===topic)&&(!term||(q.body+" "+(q.topic||"")).toLowerCase().includes(term))&&(status==="all"||(status==="wrong"&&t&&t.correct===false)||(status==="correct"&&t&&t.correct===true)||(status==="unanswered"&&!t))});
+$("count").textContent=list.length+" of "+allQuestions.length+" questions";
+var root=$("questions");root.textContent="";
+if(!list.length){root.append(mk("div","No questions match these filters. Try another topic or status.","empty"));return}
+list.forEach(function(q){var card=mk("section",null,"qcard"),tag=mk("span",q.topic||"Uncategorised","pill");card.append(tag,mk("span","SAT practice","pill"));
+card.append(mk("div",q.body,"qbody"));
+if(q.image_url){var im=mk("img");im.src=q.image_url;im.alt="Question graph or diagram";im.style.cssText="display:block;max-width:100%;max-height:420px;object-fit:contain;margin:12px 0";card.append(im)}
+var result=answered[q.id],saved=latest[q.id],chosen=result?result.chosen:null;
+(q.choices||[]).forEach(function(choice,i){var b=mk("button",null,"choice");b.append(mk("b","ABCD"[i]),mk("span",choice));b.disabled=!!result;
+if(result&&i===result.answer)b.classList.add("good");if(result&&i===result.chosen&&!result.correct)b.classList.add("bad");
+b.onclick=async function(){card.querySelectorAll(".choice").forEach(function(x){x.disabled=true});
+var res=await sb.rpc("answer_bank_question",{p_question:q.id,p_chosen:i});
+if(res.error){card.querySelectorAll(".choice").forEach(function(x){x.disabled=false});return alert(res.error.message)}
+var data=res.data;answered[q.id]={chosen:i,answer:data.answer,correct:data.correct,explanation:data.explanation};
+latest[q.id]={correct:data.correct,created_at:new Date().toISOString()};render()};
+card.append(b)});
+if(result){var fb=mk("div",null,"feedback");fb.append(mk("strong",result.correct?"Correct!":"Not quite — correct answer: "+ "ABCD"[result.answer]));if(result.explanation)fb.append(mk("p",result.explanation));var again=mk("button","Try again","btn alt sm");again.style.marginTop="10px";again.onclick=function(){delete answered[q.id];render()};fb.append(again);card.append(fb)}
+else if(saved){card.append(mk("p",saved.correct?"Last attempt: correct":"Last attempt: incorrect","muted"))}
+root.append(card)})}
+async function init(){
+me=await need(false);if(!me)return;
+var r=await sb.from("questions").select("id,body,choices,image_url,topic").is("exam_id",null).order("topic").order("id");
+if(r.error){$("count").textContent="Could not load the question bank: "+r.error.message;return}
+allQuestions=r.data||[];
+var topics=[...new Set(allQuestions.map(function(q){return q.topic}).filter(Boolean))].sort();
+topics.forEach(function(t){var o=mk("option",t);o.value=t;$("topic").append(o)});
+var logs=await sb.from("practice_log").select("question_id,correct,created_at").order("created_at",{ascending:false});
+if(!logs.error)(logs.data||[]).forEach(function(x){if(x.question_id&&!latest[x.question_id])latest[x.question_id]=x});
+$("search").oninput=render;$("topic").onchange=render;$("status").onchange=render;render()}
+init();
+</script></body></html>
