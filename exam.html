@@ -42,12 +42,12 @@ dialog::backdrop{background:rgba(5,10,25,.6)}
 <script src="shared.js"></script>
 <script>
 var ex,qs=[],mods=[],nm=1,mi=0,qi=0,ans={},flag={},cut={},highlighted={},sat=true,left=0,tk,hl=false,me,A=$("app");
-var REF=["Circle: $A=\\pi r^2$ and $C=2\\pi r$","Rectangle: $A=\\ell w$","Triangle: $A=\\tfrac12 bh$","Right triangle: $a^2+b^2=c^2$","Special right triangles: sides $x,\\ x\\sqrt3,\\ 2x$ and $x,\\ x,\\ x\\sqrt2$","Box: $V=\\ell wh$. Cylinder: $V=\\pi r^2h$","Sphere: $V=\\tfrac43\\pi r^3$. Cone: $V=\\tfrac13\\pi r^2h$. Pyramid: $V=\\tfrac13\\ell wh$","A circle has $360$ degrees, or $2\\pi$ radians."];
+var REF=["Circle: $A=\\pi r^2$ and $C=2\\pi r$","Rectangle: $A=\\ell w$","Triangle: $A=\\tfrac12 bh$","Right triangle: $a^2+b^2=c^2$","Special right triangles: sides $x,\\ x\sqrt3,\\ 2x$ and $x,\\ x,\\ x\sqrt2$","Box: $V=\\ell wh$. Cylinder: $V=\\pi r^2h$","Sphere: $V=\\tfrac43\\pi r^3$. Cone: $V=\\tfrac13\\pi r^2h$. Pyramid: $V=\\tfrac13\\ell wh$","A circle has $360$ degrees, or $2\\pi$ radians."];
 function mm(el){if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})}
 function fmt(s){s=Math.max(s,0);return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
 function gate(h,p,b,fn){A.textContent="";var c=mk("div",null,"card");c.append(mk("h2",h),mk("p",p,"muted"));var x=mk("button",b,"btn");x.onclick=fn;c.append(x);A.append(c)}
 
-function examCategory(e){var s=(e.title+" "+(e.company||"")).toUpperCase().replace(/\\s+/g," ");if(/EST\\s*1/.test(s))return "EST 1";if(/EST\\s*2/.test(s))return "EST 2";if(/ACT\\s*2/.test(s))return "ACT 2";if(/\\bSAT\\b/.test(s))return "SAT";return ""}
+function examCategory(e){var s=(e.title+" "+(e.company||"")).toUpperCase().replace(/\s+/g," ");if(/EST\s*1/.test(s))return "EST 1";if(/EST\s*2/.test(s))return "EST 2";if(/ACT\s*2/.test(s))return "ACT 2";if(/\bSAT\b/.test(s))return "SAT";return ""}
 function examCard(e){var c=mk("div",null,"card exam-list-card"),tag=mk("span",e.is_free?"FREE · OPEN TO EVERYONE":"COURSE EXAM","tag");c.append(tag,mk("h3",e.title),mk("p",(e.company||"")+" · "+e.minutes_per_module+" min per module"+(e.score_enabled?" · SAT score out of 800":""),"muted"));[["SAT style","sat",e.sat_style],["EST style","est",!e.sat_style]].forEach(function(o){var a=mk("a","Start: "+o[0],"btn sm"+(o[2]?"":" alt"));a.href="exam.html?id="+e.id+"&style="+o[1];a.style.marginRight="8px";c.append(a)});return c}
 async function list(){
 var r;if(!me){var pub=await sb.rpc("get_public_exam_catalog");r=pub.data||[]}else{r=(await sb.from("exams").select("id,title,company,sat_style,minutes_per_module,score_enabled,is_free").eq("is_published",true).order("created_at")).data||[]}
