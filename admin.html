@@ -29,7 +29,7 @@
 <label for="xt">Exam title</label><input id="xt">
 <label for="xm">Minutes per module</label><input id="xm" type="number" value="35">
 <label><input type="checkbox" id="xp" style="width:auto"> Published</label>
-<button class="btn" id="addX" style="margin-top:10px">Add exam</button><p class="msg" id="m4"></p><div id="xl"></div>
+<button class="btn" id="addX" style="margin-top:10px">Add exam</button><button class="btn alt" id="cancelX" style="margin:10px 0 0 8px;display:none">Cancel edit</button><p class="msg" id="m4"></p><div id="xl"></div>
 <h3 style="margin-top:18px">Add a question</h3>
 <label for="qx">Exam</label><select id="qx"></select>
 <label for="qm">Module number</label><input id="qm" type="number" value="1">
@@ -43,12 +43,12 @@
 <label for="qe">Explanation</label><textarea id="qe" rows="3"></textarea>
 <label for="qi">Question image (optional — graph, diagram, etc.)</label><input id="qi" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
 <p class="muted">PNG, JPG, WEBP or GIF · maximum 8 MB</p><div id="qip"></div>
-<button class="btn" id="addQ" style="margin-top:10px">Add question</button><p class="msg" id="m5"></p><div id="ql"></div></div>
+<button class="btn" id="addQ" style="margin-top:10px">Add question</button><button class="btn alt" id="cancelQ" style="margin:10px 0 0 8px;display:none">Cancel edit</button><p class="msg" id="m5"></p><div id="ql"></div></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="shared.js"></script>
 <script>
-var courses=[],studs=[];
+var courses=[],studs=[],editingExam=null,editingQuestion=null,currentQuestionImage=null;
 function note(id,t,bad){var m=$(id);m.textContent=t;m.className="msg"+(bad?" err":"")}
 function fill(sel,items,label){sel.textContent="";items.forEach(function(x){var o=mk("option",label(x));o.value=x.id;sel.appendChild(o)})}
 function rowBtn(parent,text,btnText,fn){var r=mk("div",null,"row");r.appendChild(mk("span",text));var b=mk("button",btnText,"btn alt sm");b.onclick=fn;r.appendChild(b);parent.appendChild(r)}
@@ -81,38 +81,56 @@ $("addE").onclick=async function(){if(!$("es").value||!$("ec").value)return note
 var r=await sb.from("enrollments").insert({user_id:$("es").value,course_id:$("ec").value});
 note("m3",r.error?(r.error.code==="23505"?"Already enrolled.":r.error.message):"Student enrolled.",!!r.error);loadE()};
 
+function resetExamForm(){editingExam=null;$("xt").value="";$("xm").value=35;$("xp").checked=false;$("addX").textContent="Add exam";$("cancelX").style.display="none"}
 async function loadX(){
-var xs=(await sb.from("exams").select("id,title,is_published").order("created_at")).data||[];
-fill($("qx"),xs,function(x){return x.title});
+var xs=(await sb.from("exams").select("id,title,minutes_per_module,is_published").order("created_at")).data||[];
+var prev=$("qx").value;fill($("qx"),xs,function(x){return x.title});if(xs.some(function(x){return x.id===prev}))$("qx").value=prev;
 var xl=$("xl");xl.textContent="";
 xs.forEach(function(x){var r=mk("div",null,"row");r.appendChild(mk("span",x.title+(x.is_published?"":" (hidden)")));
-var g=mk("span"),t=mk("button",x.is_published?"Hide":"Publish","btn alt sm");
-t.onclick=async function(){await sb.from("exams").update({is_published:!x.is_published}).eq("id",x.id);loadX()};
+var g=mk("span"),ed=mk("button","Edit","btn alt sm");
+ed.onclick=function(){editingExam=x.id;$("xt").value=x.title;$("xm").value=x.minutes_per_module||35;$("xp").checked=!!x.is_published;$("addX").textContent="Save exam changes";$("cancelX").style.display="inline-block";note("m4","Editing "+x.title)};
+var t=mk("button",x.is_published?"Hide":"Publish","btn alt sm");t.style.marginLeft="6px";
+t.onclick=async function(){var z=await sb.from("exams").update({is_published:!x.is_published}).eq("id",x.id);if(z.error)return note("m4",z.error.message,1);loadX()};
 var d=mk("button","Delete","btn alt sm");d.style.marginLeft="6px";
-d.onclick=async function(){if(confirm("Delete this exam and its questions?")){await sb.from("exams").delete().eq("id",x.id);loadX()}};
-g.append(t,d);r.appendChild(g);xl.appendChild(r)});
+d.onclick=async function(){if(confirm("Delete this exam and its questions?")){var z=await sb.from("exams").delete().eq("id",x.id);if(z.error)return note("m4",z.error.message,1);if(editingExam===x.id)resetExamForm();loadX()}};
+g.append(ed,t,d);r.appendChild(g);xl.appendChild(r)});
 loadQ()}
+function resetQuestionForm(){editingQuestion=null;currentQuestionImage=null;["qb","qe","qc0","qc1","qc2","qc3"].forEach(function(i){$(i).value=""});$("qm").value=1;$("qa").value="0";$("qi").value="";$("qip").textContent="";$("addQ").textContent="Add question";$("cancelQ").style.display="none"}
 async function loadQ(){var ql=$("ql");ql.textContent="";var id=$("qx").value;if(!id)return;
-var qs=(await sb.from("questions").select("id,module,position,body,image_url").eq("exam_id",id).order("module").order("position")).data||[];
-qs.forEach(function(q){rowBtn(ql,"M"+q.module+" Q"+q.position+(q.image_url?" · image":"")+": "+q.body.slice(0,50),"Delete",async function(){if(confirm("Delete this question?")){await sb.from("questions").delete().eq("id",q.id);loadQ()}})})}
-$("qx").onchange=loadQ;
+var qs=(await sb.from("questions").select("id,module,position,body,choices,image_url").eq("exam_id",id).order("module").order("position")).data||[];
+var ids=qs.map(function(q){return q.id}),keys=[];
+if(ids.length){var kr=await sb.from("question_keys").select("question_id,answer,explanation").in("question_id",ids);if(kr.error)return note("m5",kr.error.message,1);keys=kr.data||[]}
+qs.forEach(function(q){var line=mk("div",null,"row");line.appendChild(mk("span","M"+q.module+" Q"+q.position+(q.image_url?" · image":"")+": "+q.body.slice(0,50)));
+var actions=mk("span"),edit=mk("button","Edit","btn alt sm");
+edit.onclick=function(){var k=keys.find(function(z){return z.question_id===q.id})||{};editingQuestion=q.id;currentQuestionImage=q.image_url||null;$("qm").value=q.module||1;$("qp").value=q.position||1;$("qb").value=q.body||"";(q.choices||[]).forEach(function(c,i){if($("qc"+i))$("qc"+i).value=c});
+$("qa").value=String(k.answer==null?0:k.answer);$("qe").value=k.explanation||"";$("qi").value="";$("qip").textContent="";
+if(currentQuestionImage){var im=mk("img");im.src=currentQuestionImage;im.alt="Current question image";im.style.cssText="display:block;max-width:100%;max-height:220px;object-fit:contain;margin:8px 0";$("qip").append(im);var rm=mk("button","Remove current image","btn alt sm");rm.type="button";rm.onclick=function(){currentQuestionImage=null;$("qip").textContent="Image will be removed when you save."};$("qip").append(rm)}
+$("addQ").textContent="Save question changes";$("cancelQ").style.display="inline-block";note("m5","Editing M"+q.module+" Q"+q.position)};
+var del=mk("button","Delete","btn alt sm");del.style.marginLeft="6px";del.onclick=async function(){if(confirm("Delete this question and its answer key?")){var z=await sb.from("questions").delete().eq("id",q.id);if(z.error)return note("m5",z.error.message,1);if(editingQuestion===q.id)resetQuestionForm();loadQ()}};
+actions.append(edit,del);line.append(actions);ql.append(line)})}
+$("qx").onchange=function(){resetQuestionForm();loadQ()};
+$("cancelX").onclick=resetExamForm;
+$("cancelQ").onclick=resetQuestionForm;
 $("addX").onclick=async function(){var t=$("xt").value.trim();if(!t)return note("m4","Enter a title.",1);
-var r=await sb.from("exams").insert({title:t,company:"EST with Zidan",minutes_per_module:+$("xm").value||35,is_published:$("xp").checked});
-if(r.error)return note("m4",r.error.message,1);$("xt").value="";note("m4","Exam added.");loadX()};
-$("qi").onchange=function(){var f=this.files&&this.files[0];$("qip").textContent="";if(!f)return;
+var payload={title:t,company:"EST with Zidan",minutes_per_module:+$("xm").value||35,is_published:$("xp").checked};
+var r=editingExam?await sb.from("exams").update(payload).eq("id",editingExam):await sb.from("exams").insert(payload);
+if(r.error)return note("m4",r.error.message,1);resetExamForm();note("m4",editingExam?"Exam updated.":"Exam added.");loadX()};
+$("qi").onchange=function(){var f=this.files&&this.files[0];if(!f)return;
 if(!["image/png","image/jpeg","image/webp","image/gif"].includes(f.type)||f.size>8*1024*1024){this.value="";return note("m5","Choose a PNG, JPG, WEBP or GIF image under 8 MB.",1)}
-var im=mk("img");im.src=URL.createObjectURL(f);im.alt="Question image preview";im.style.cssText="display:block;max-width:100%;max-height:220px;object-fit:contain;margin:8px 0;border:1px solid var(--line);border-radius:10px";$("qip").append(im);note("m5","Image ready to upload.")};
-$("addQ").onclick=async function(){var body=$("qb").value.trim(),ch=[0,1,2,3].map(function(i){return $("qc"+i).value.trim()}),file=$("qi").files&&$("qi").files[0],imageUrl=null;
+$("qip").textContent="";var im=mk("img");im.src=URL.createObjectURL(f);im.alt="Question image preview";im.style.cssText="display:block;max-width:100%;max-height:220px;object-fit:contain;margin:8px 0;border:1px solid var(--line);border-radius:10px";$("qip").append(im)};
+$("addQ").onclick=async function(){var body=$("qb").value.trim(),ch=[0,1,2,3].map(function(i){return $("qc"+i).value.trim()}),file=$("qi").files&&$("qi").files[0],imageUrl=currentQuestionImage;
 if(!$("qx").value||!body||ch.some(function(c){return!c}))return note("m5","Choose an exam and fill the question and all 4 choices.",1);
 if(file){if(!["image/png","image/jpeg","image/webp","image/gif"].includes(file.type)||file.size>8*1024*1024)return note("m5","Choose a PNG, JPG, WEBP or GIF image under 8 MB.",1);
 var ext=({"image/png":"png","image/jpeg":"jpg","image/webp":"webp","image/gif":"gif"})[file.type],path="questions/"+crypto.randomUUID()+"."+ext;
 var up=await sb.storage.from("question-images").upload(path,file,{contentType:file.type,cacheControl:"31536000",upsert:false});if(up.error)return note("m5","Image upload failed: "+up.error.message,1);
 imageUrl=sb.storage.from("question-images").getPublicUrl(path).data.publicUrl}
-var r=await sb.from("questions").insert({exam_id:$("qx").value,module:+$("qm").value||1,position:+$("qp").value||1,body:body,choices:ch,image_url:imageUrl}).select("id").single();
-if(r.error){if(imageUrl){var p=imageUrl.split("/question-images/")[1];if(p)await sb.storage.from("question-images").remove([decodeURIComponent(p)])}return note("m5",r.error.message,1)}
-var k=await sb.from("question_keys").insert({question_id:r.data.id,answer:+$("qa").value,explanation:$("qe").value.trim()||null});
-if(k.error){await sb.from("questions").delete().eq("id",r.data.id);if(imageUrl){var p2=imageUrl.split("/question-images/")[1];if(p2)await sb.storage.from("question-images").remove([decodeURIComponent(p2)])}return note("m5",k.error.message,1)}
-["qb","qe","qc0","qc1","qc2","qc3"].forEach(function(i){$(i).value=""});$("qi").value="";$("qip").textContent="";
-$("qp").value=(+$("qp").value||0)+1;note("m5","Question added.");loadQ()};
+var payload={exam_id:$("qx").value,module:+$("qm").value||1,position:+$("qp").value||1,body:body,choices:ch,image_url:imageUrl};
+var qid=editingQuestion,r;
+if(qid)r=await sb.from("questions").update(payload).eq("id",qid);
+else{r=await sb.from("questions").insert(payload).select("id").single();if(!r.error)qid=r.data.id}
+if(r.error)return note("m5",r.error.message,1);
+var k=await sb.from("question_keys").upsert({question_id:qid,answer:+$("qa").value,explanation:$("qe").value.trim()||null},{onConflict:"question_id"});
+if(k.error)return note("m5","Question saved, but answer key update failed: "+k.error.message,1);
+resetQuestionForm();$("qp").value=(+$("qp").value||0)+1;note("m5","Question saved.");loadQ()};
 need(true).then(function(a){if(a){load();loadX()}});
 </script></body></html>
