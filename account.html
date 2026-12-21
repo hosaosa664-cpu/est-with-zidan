@@ -152,7 +152,7 @@ var topicCard=document.createElement("div");topicCard.className="card";var th=do
 var history=document.createElement("div");history.className="card";var hh=document.createElement("h3");hh.textContent="Recent exam attempts";history.append(hh);if(!aa.length){var emptyHistory=document.createElement("p");emptyHistory.textContent="No exams completed yet.";history.append(emptyHistory)}aa.slice(0,5).forEach(function(a){var p=document.createElement("p");p.textContent=(a.scaled_score?a.scaled_score+"/800 · ":"")+a.score+"/"+a.total+" ("+(a.total?Math.round(a.score/a.total*100):0)+"%) · "+new Date(a.created_at).toLocaleDateString();history.append(p)});perf.append(history);
 var box=$("courses");box.textContent="";
 var catalog=$("catalog");catalog.textContent="";
-var publicCourses=(await sb.from("courses").select("id,title,description,price_egp,original_price_egp").eq("is_published",true).order("created_at")).data||[];
+var courseOrder=["EST 1","ACT 2","SAT","EST 2"];var publicCourses=((await sb.from("courses").select("id,title,description,price_egp,original_price_egp").eq("is_published",true)).data||[]).filter(function(c){return courseOrder.includes(c.title)}).sort(function(a,b){return courseOrder.indexOf(a.title)-courseOrder.indexOf(b.title)});
 publicCourses.forEach(function(course){
  var card=document.createElement("div");card.className="card";
  var h=document.createElement("h3");h.textContent=course.title;
