@@ -49,7 +49,7 @@ async function list(){
 var r=(await sb.from("exams").select("id,title,company,sat_style,minutes_per_module,score_enabled,is_free").eq("is_published",true).order("created_at")).data||[];if(!me)r=r.filter(function(x){return x.is_free});
 A.innerHTML='<div class="top"><a class="logo" href="index.html">EST with <span>Zidan</span></a><a class="btn alt sm" href="account.html">Dashboard</a></div><h1>Practice exams</h1><p class="muted">Pick how you want to sit each exam. SAT style copies the Bluebook app: modules, timer, Desmos, flagging and review.</p>';
 if(!r.length)A.append(mk("div","No exams are published yet.","card"));
-r.forEach(function(e){var c=mk("div",null,"card");c.append(mk("h3",e.title),mk("p",(e.company||"")+" · "+e.minutes_per_module+" min per module"+(e.score_enabled?" · SAT score out of 800":""),"muted"));
+r.forEach(function(e){var c=mk("div",null,"card");c.append(mk("h3",e.title),mk("p",(e.company||"")+" · "+e.minutes_per_module+" min per module"+(e.score_enabled?" · SAT score out of 800":"")+" · Free public exam","muted"));
 [["SAT style","sat",e.sat_style],["EST style","est",!e.sat_style]].forEach(function(o){var a=mk("a","Start: "+o[0],"btn sm"+(o[2]?"":" alt"));a.href="exam.html?id="+e.id+"&style="+o[1];a.style.marginRight="8px";c.append(a)});A.append(c)})}
 
 async function start(id,s){
