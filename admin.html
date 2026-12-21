@@ -30,8 +30,9 @@
 <label for="xm">Minutes per module</label><input id="xm" type="number" value="35">
 <label><input type="checkbox" id="xp" style="width:auto"> Published</label>
 <button class="btn" id="addX" style="margin-top:10px">Add exam</button><button class="btn alt" id="cancelX" style="margin:10px 0 0 8px;display:none">Cancel edit</button><p class="msg" id="m4"></p><div id="xl"></div>
-<h3 style="margin-top:18px">Add a question</h3>
-<label for="qx">Exam</label><select id="qx"></select>
+<h3 style="margin-top:18px">Manage questions</h3>
+<p class="muted">Choose an exam below to see and edit its questions. Question editing is separate from the exam title and timing.</p>
+<label for="qx">Exam and question count</label><select id="qx"></select>
 <label for="qm">Module number</label><input id="qm" type="number" value="1">
 <label for="qp">Question number</label><input id="qp" type="number" value="1">
 <label for="qb">Question (use $...$ for math)</label><textarea id="qb" rows="3"></textarea>
@@ -83,10 +84,11 @@ note("m3",r.error?(r.error.code==="23505"?"Already enrolled.":r.error.message):"
 
 function resetExamForm(){editingExam=null;$("xt").value="";$("xm").value=35;$("xp").checked=false;$("addX").textContent="Add exam";$("cancelX").style.display="none"}
 async function loadX(){
-var xs=(await sb.from("exams").select("id,title,minutes_per_module,is_published").order("created_at")).data||[];
-var prev=$("qx").value;fill($("qx"),xs,function(x){return x.title});if(xs.some(function(x){return x.id===prev}))$("qx").value=prev;
+var xr=await sb.from("exams").select("id,title,minutes_per_module,is_published").order("created_at");if(xr.error){note("m4","Could not load exams: "+xr.error.message,1);return}var xs=xr.data||[];
+var cr=await sb.from("questions").select("exam_id");if(cr.error){note("m5","Could not count questions: "+cr.error.message,1);return}var counts={};(cr.data||[]).forEach(function(q){counts[q.exam_id]=(counts[q.exam_id]||0)+1});
+var prev=$("qx").value;$("qx").textContent="";xs.forEach(function(x){var o=mk("option",x.title+" ("+(counts[x.id]||0)+" questions)");o.value=x.id;$("qx").append(o)});if(xs.some(function(x){return x.id===prev}))$("qx").value=prev;else{var withQs=xs.find(function(x){return counts[x.id]>0});if(withQs)$("qx").value=withQs.id}
 var xl=$("xl");xl.textContent="";
-xs.forEach(function(x){var r=mk("div",null,"row");r.appendChild(mk("span",x.title+(x.is_published?"":" (hidden)")));
+xs.forEach(function(x){var r=mk("div",null,"row");r.appendChild(mk("span",x.title+(x.is_published?"":" (hidden)")+" · "+(counts[x.id]||0)+" questions"));
 var g=mk("span"),ed=mk("button","Edit","btn alt sm");
 ed.onclick=function(){editingExam=x.id;$("xt").value=x.title;$("xm").value=x.minutes_per_module||35;$("xp").checked=!!x.is_published;$("addX").textContent="Save exam changes";$("cancelX").style.display="inline-block";note("m4","Editing "+x.title)};
 var t=mk("button",x.is_published?"Hide":"Publish","btn alt sm");t.style.marginLeft="6px";
@@ -97,7 +99,7 @@ g.append(ed,t,d);r.appendChild(g);xl.appendChild(r)});
 loadQ()}
 function resetQuestionForm(){editingQuestion=null;currentQuestionImage=null;["qb","qe","qc0","qc1","qc2","qc3"].forEach(function(i){$(i).value=""});$("qm").value=1;$("qa").value="0";$("qi").value="";$("qip").textContent="";$("addQ").textContent="Add question";$("cancelQ").style.display="none"}
 async function loadQ(){var ql=$("ql");ql.textContent="";var id=$("qx").value;if(!id)return;
-var qs=(await sb.from("questions").select("id,module,position,body,choices,image_url").eq("exam_id",id).order("module").order("position")).data||[];
+var qr=await sb.from("questions").select("id,module,position,body,choices,image_url").eq("exam_id",id).order("module").order("position");if(qr.error){note("m5","Could not load questions: "+qr.error.message,1);return}var qs=qr.data||[];if(!qs.length){ql.append(mk("p","No questions are attached to this exam yet. Choose another exam above, or add the first question below.","muted"));return}
 var ids=qs.map(function(q){return q.id}),keys=[];
 if(ids.length){var kr=await sb.from("question_keys").select("question_id,answer,explanation").in("question_id",ids);if(kr.error)return note("m5",kr.error.message,1);keys=kr.data||[]}
 qs.forEach(function(q){var line=mk("div",null,"row");line.appendChild(mk("span","M"+q.module+" Q"+q.position+(q.image_url?" · image":"")+": "+q.body.slice(0,50)));
