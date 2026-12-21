@@ -1,18 +1,18 @@
-:root{--bg:#f4f7fc;--surface:#fff;--ink:#0e1a36;--muted:#53607c;--blue:#2d5bff;--hi:#ffd23f;--line:#d9e1f0;--grid:#e3eaf7;--bad:#b3261e;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#0a1226;--surface:#131f3d;--ink:#eef2fb;--muted:#a3b0cc;--blue:#7b9bff;--line:#27365e;--grid:#15213f;--bad:#ff8a80;color-scheme:dark}}
+:root{--bg:#f7f7f4;--surface:#fff;--ink:#26333d;--muted:#69747b;--blue:#45677b;--hi:#e8eef0;--line:#e1e5e3;--grid:#edf0ed;--bad:#a94442;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#171c1d;--surface:#202829;--ink:#e9eeeb;--muted:#aab5b1;--blue:#9ab7c3;--hi:#34464c;--line:#35403f;--grid:#293332;--bad:#ff9b95;color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:400 16px/1.55 "DM Sans",system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-h1,h2,h3{font-family:"Bricolage Grotesque","DM Sans",sans-serif;letter-spacing:-.02em;line-height:1.15;margin:0 0 8px}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:400 16px/1.6 "DM Sans",system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+h1,h2,h3{font-family:"DM Sans",system-ui,sans-serif;font-weight:700;letter-spacing:-.025em;line-height:1.2;margin:0 0 8px}
 .wrap{max-width:980px;margin:0 auto;padding:18px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
-.logo{font:800 20px "Bricolage Grotesque",sans-serif;text-decoration:none;color:var(--ink)}
-.logo span{background:var(--hi);color:#0e1a36;padding:0 6px;border-radius:4px}
-.btn{font:700 15px "DM Sans",sans-serif;border:2px solid var(--ink);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-block}
-.btn.alt{background:transparent;color:var(--ink)}.btn.sm{padding:5px 10px;font-size:13px}
+.logo{font:700 19px "DM Sans",sans-serif;text-decoration:none;color:var(--ink)}
+.logo span{background:transparent;color:var(--blue);padding:0}
+.btn{font:600 14px "DM Sans",sans-serif;border:1px solid var(--blue);background:var(--blue);color:#fff;padding:9px 16px;border-radius:7px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}.btn.sm{padding:5px 10px;font-size:13px}
 .btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 label{display:block;font-weight:700;font-size:14px;margin:10px 0 3px}
 input,select,textarea{width:100%;font:inherit;padding:9px 11px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:18px;margin-bottom:14px}
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
 .muted{color:var(--muted);font-size:14px}.msg{min-height:1.2em;font-size:14px;margin-top:8px}.err{color:var(--bad)}
 [hidden]{display:none!important}
@@ -29,3 +29,12 @@ input,select,textarea{width:100%;font:inherit;padding:9px 11px;border:2px solid 
 body.has-student-nav{padding-left:224px}
 body.has-student-nav>.wrap,body.has-student-nav>#app{max-width:980px}
 @media(max-width:760px){body.has-student-nav{padding-left:0;padding-top:48px}#studentSide{transform:translateX(-105%);transition:transform .2s;box-shadow:8px 0 24px #0002}#studentSide.open{transform:translateX(0)}#studentMenu{display:block}}
+
+/* Shared calmer visual language for account and lesson pages. */
+body{background:var(--bg)}
+.box{border:1px solid var(--line);border-radius:10px;box-shadow:none}
+input,select,textarea{border:1px solid var(--line);border-radius:7px;background:var(--surface)}
+#studentSide .sn-brand{font:700 19px "DM Sans",sans-serif}
+#studentSide .sn-brand span{background:transparent;color:var(--blue);padding:0}
+#studentSide a{border-radius:7px}
+#studentSide a:hover,#studentSide a.active{background:var(--grid)}
