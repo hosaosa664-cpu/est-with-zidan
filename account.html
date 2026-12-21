@@ -135,8 +135,7 @@ recovering=false;loadDash()};
 $("out").onclick=function(){sb.auth.signOut()};
 
 async function loadDash(){
-
-var u=(await sb.auth.getUser()).data.user;if(!u)return show("login");
+var u=(await sb.auth.getUser()).data.user;if(!u)return show("login");var deviceCheck=await claimDevice();if(deviceCheck.error){await sb.auth.signOut();show("login");return say(deviceCheck.error.message,"err");}
 $("authWrap").hidden=true;$("dash").hidden=false;
 var p=(await sb.from("profiles").select("full_name,role").eq("id",u.id).single()).data||{};
 $("hello").textContent="Welcome"+(p.full_name?", "+p.full_name:"");
@@ -182,7 +181,7 @@ else if(ev==="SIGNED_IN"&&!recovering)setTimeout(loadDash,0);
 else if(ev==="SIGNED_OUT"){recovering=false;show("login")}});
 
 (async function(){
-var qp=new URLSearchParams(location.search);if(qp.get("mode")==="register")show("register");if(qp.get("kicked")){show("login");say("You were signed out because this account was opened on another device.","err")}
+var qp=new URLSearchParams(location.search);if(qp.get("mode")==="register")show("register");if(qp.get("deviceblocked")){show("login");say("This account is registered to another device. Contact Zidan on WhatsApp to request approval for a device change.","err")}if(qp.get("kicked")){show("login");say("You were signed out because this account was opened on another device.","err")}
 var s=(await sb.auth.getSession()).data.session;
 if(s&&!recovering)loadDash()})();
 </script>
