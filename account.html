@@ -91,7 +91,7 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
 <h1 id="hello">Welcome</h1>
 <p class="sub" id="roleNote" style="margin-top:0"></p><p><a class="btn alt" id="adm" href="admin.html" hidden style="width:auto;display:inline-block;margin:0">Open admin area</a></p>
 <section style="margin-top:22px"><h2 style="font-size:24px">My courses</h2><p class="sub" style="margin-top:0">Your enrolled courses are here. Select a course to continue your lessons.</p><div id="courses" class="courses"></div></section>
-<nav aria-label="Study tools" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:22px"><a class="btn alt" href="exam.html" style="text-decoration:none">Practice exams</a><a class="btn alt" href="bank.html" style="text-decoration:none">Question bank</a><a class="btn alt" href="progress.html" style="text-decoration:none">My progress</a></nav>
+<p class="small" style="margin-top:18px">Account security: this student account is registered to one device. To change devices, contact Zidan for approval.</p><nav aria-label="Study tools" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:22px"><a class="btn alt" href="exam.html" style="text-decoration:none">Practice exams</a><a class="btn alt" href="bank.html" style="text-decoration:none">Question bank</a><a class="btn alt" href="progress.html" style="text-decoration:none">My progress</a></nav>
 <details style="margin-top:22px"><summary style="font-weight:700;cursor:pointer;padding:12px 0">My performance</summary><div id="myPerformance" class="courses"><div class="empty">Your exam and question-bank results will appear here after you practise.</div></div></details>
 <details style="margin-top:10px"><summary style="font-weight:700;cursor:pointer;padding:12px 0">Explore other courses</summary><p class="sub" style="margin-top:0">Your first session is free. To unlock the remaining sessions, arrange payment through WhatsApp and ask Zidan to verify it.</p><div id="catalog" class="courses"></div></details>
 </div>
@@ -174,7 +174,7 @@ var q=document.createElement("p");q.textContent=c.description||"";
 var access=document.createElement("p");access.className="small";if(enrollment.suspended)access.textContent="Access suspended — contact Zidan.";else if(!enrollment.payment_verified)access.textContent="Payment pending verification.";else if(enrollment.expires_at){var remaining=Math.ceil((new Date(enrollment.expires_at+"T23:59:59").getTime()-Date.now())/86400000);access.textContent=remaining>=0?remaining+" day"+(remaining===1?"":"s")+" of access remaining":"Course access expired";}else access.textContent="Access active · No expiry date";
 var b=document.createElement("div");b.className="bar";var i=document.createElement("i");i.style.width=pc+"%";b.appendChild(i);
 var s=document.createElement("div");s.className="small";s.textContent=d+" of "+mine.length+" lessons complete";
-el.append(h,q,access,b,s);box.appendChild(el)})}
+var go=document.createElement("span");go.className="btn alt";go.style.cssText="display:inline-block;margin-top:12px;text-decoration:none";go.textContent=enrollment.suspended?"Contact Zidan":(!enrollment.payment_verified?"View course status":"Continue course");el.append(h,q,access,b,s,go);box.appendChild(el)})}
 
 sb.auth.onAuthStateChange(function(ev){
 if(ev==="PASSWORD_RECOVERY"){recovering=true;show("reset")}
