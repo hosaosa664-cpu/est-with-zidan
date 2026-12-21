@@ -55,7 +55,7 @@ detail.append(mk("div","Attempts: "+mine.length+" · Average raw accuracy: "+(av
 var actions=mk("span",null,"actions");
 if(s.phone)actions.append(btn("WhatsApp student",()=>window.open("https://wa.me/"+s.phone.replace(/\D/g,""),"_blank","noopener")));
 if(s.parent_whatsapp)actions.append(btn("WhatsApp parent",()=>window.open("https://wa.me/"+s.parent_whatsapp.replace(/\D/g,""),"_blank","noopener")));
-actions.append(btn("Performance report",()=>showStudentDetail(s)));d.append(detail,actions);box.append(d)
+actions.append(btn("Approve device change",async()=>{if(!confirm("Approve a device change for "+(s.full_name||"this student")+"? Their current device will be signed out, and their next login will register the new device."))return;var z=await sb.rpc("admin_reset_student_device",{p_user_id:s.id});if(z.error)alert(z.error.message);else alert("Device change approved. The student can now log in from the new device.");}));actions.append(btn("Performance report",()=>showStudentDetail(s)));d.append(detail,actions);box.append(d)
 })
 if(ar.error||pr.error||er.error)box.append(mk("p","Some analytics could not be loaded. Check table permissions.","muted"));
 }
