@@ -27,7 +27,7 @@
 
 <div class="card"><h2>Exams</h2>
 <label for="xt">Exam title</label><input id="xt">
-<label for="xm">Minutes per module</label><input id="xm" type="number" value="35">
+<label for="xm">Minutes per module</label><input id="xm" type="number" value="35">\n<label><input type="checkbox" id="scoreEnabled" style="width:auto"> Enable SAT-style score (200–800, 10-point intervals)</label>
 <label><input type="checkbox" id="xp" style="width:auto"> Published</label>
 <button class="btn" id="addX" style="margin-top:10px">Add exam</button><button class="btn alt" id="cancelX" style="margin:10px 0 0 8px;display:none">Cancel edit</button><p class="msg" id="m4"></p><div id="xl"></div>
 <h3 style="margin-top:18px">Manage questions</h3>
@@ -80,7 +80,7 @@ $("addE").onclick=async function(){if(!$("es").value||!$("ec").value)return note
 var r=await sb.from("enrollments").insert({user_id:$("es").value,course_id:$("ec").value});
 note("m3",r.error?(r.error.code==="23505"?"Already enrolled.":r.error.message):"Student enrolled.",!!r.error);loadE()};
 
-function resetExamForm(){editingExam=null;$("xt").value="";$("xm").value=35;$("xp").checked=false;$("addX").textContent="Add exam";$("cancelX").style.display="none"}
+function resetExamForm(){editingExam=null;$("xt").value="";$("xm").value=35;$("xp").checked=false;$("scoreEnabled").checked=false;$("addX").textContent="Add exam";$("cancelX").style.display="none"}
 async function loadX(){
 var xr=await sb.from("exams").select("id,title,minutes_per_module,is_published").order("created_at");if(xr.error){note("m4","Could not load exams: "+xr.error.message,1);return}var xs=xr.data||[];
 var cr=await sb.from("questions").select("exam_id");if(cr.error){note("m5","Could not count questions: "+cr.error.message,1);return}var counts={};(cr.data||[]).forEach(function(q){counts[q.exam_id]=(counts[q.exam_id]||0)+1});
@@ -88,7 +88,7 @@ var prev=$("qx").value;$("qx").textContent="";xs.forEach(function(x){var o=mk("o
 var xl=$("xl");xl.textContent="";
 xs.forEach(function(x){var r=mk("div",null,"row");r.appendChild(mk("span",x.title+(x.is_published?"":" (hidden)")+" · "+(counts[x.id]||0)+" questions"));
 var g=mk("span"),manage=mk("button","Questions","btn alt sm");manage.onclick=function(){$("qx").value=x.id;loadQ();$("qx").scrollIntoView({behavior:"smooth",block:"center"})};var ed=mk("button","Edit","btn alt sm");
-ed.onclick=function(){editingExam=x.id;$("xt").value=x.title;$("xm").value=x.minutes_per_module||35;$("xp").checked=!!x.is_published;$("addX").textContent="Save exam changes";$("cancelX").style.display="inline-block";note("m4","Editing "+x.title)};
+ed.onclick=function(){editingExam=x.id;$("xt").value=x.title;$("xm").value=x.minutes_per_module||35;$("xp").checked=!!x.is_published;$("scoreEnabled").checked=!!x.score_enabled;$("addX").textContent="Save exam changes";$("cancelX").style.display="inline-block";note("m4","Editing "+x.title)};
 var t=mk("button",x.is_published?"Hide":"Publish","btn alt sm");t.style.marginLeft="6px";
 t.onclick=async function(){var z=await sb.from("exams").update({is_published:!x.is_published}).eq("id",x.id);if(z.error)return note("m4",z.error.message,1);loadX()};
 var d=mk("button","Delete","btn alt sm");d.style.marginLeft="6px";
@@ -112,7 +112,7 @@ $("qx").onchange=function(){resetQuestionForm();loadQ()};
 $("cancelX").onclick=resetExamForm;
 $("cancelQ").onclick=resetQuestionForm;
 $("addX").onclick=async function(){var t=$("xt").value.trim();if(!t)return note("m4","Enter a title.",1);
-var payload={title:t,company:"EST with Zidan",minutes_per_module:+$("xm").value||35,is_published:$("xp").checked};
+var payload={title:t,company:"EST with Zidan",minutes_per_module:+$("xm").value||35,is_published:$("xp").checked,score_enabled:$("scoreEnabled").checked};
 var wasEditing=!!editingExam,r=editingExam?await sb.from("exams").update(payload).eq("id",editingExam):await sb.from("exams").insert(payload);
 if(r.error)return note("m4",r.error.message,1);resetExamForm();note("m4",wasEditing?"Exam updated.":"Exam added.");loadX()};
 $("qi").onchange=function(){var f=this.files&&this.files[0];if(!f)return;
