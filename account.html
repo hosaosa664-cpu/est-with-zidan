@@ -152,7 +152,7 @@ publicCourses.forEach(function(course){
  var p=document.createElement("p");p.textContent=course.description||"One free introductory session, then full course access after payment verification.";
  var preview=document.createElement("a");preview.className="btn alt";preview.href="course.html?id="+course.id;preview.textContent="Open free session";preview.style.cssText="display:inline-block;text-decoration:none;margin:4px 6px 4px 0";
  var request=document.createElement("a");request.className="btn";request.href="https://wa.me/201035152547?text="+encodeURIComponent("Hi Zidan, I would like to enroll in "+course.title+". Please send me the payment details.");request.target="_blank";request.rel="noopener";request.textContent="Request on WhatsApp";request.style.cssText="display:inline-block;text-decoration:none;margin:4px 0";
- if(course.price_egp){var price=document.createElement("p");price.style.cssText="margin:8px 0;font-weight:700;color:var(--ink)";price.textContent="EGP "+course.price_egp.toLocaleString()+" "+(course.original_price_egp?" · 25% OFF (was EGP "+course.original_price_egp.toLocaleString()+")":"");card.appendChild(price)}card.append(h,p,preview,request);catalog.appendChild(card)
+ if(course.price_egp){var price=document.createElement("p");price.style.cssText="margin:8px 0;font-weight:700;color:var(--ink)";price.textContent="EGP "+course.price_egp.toLocaleString()+" "+(course.original_price_egp?" · 25% OFF (was EGP "+course.original_price_egp.toLocaleString()+")":"");card.append(h,p);card.appendChild(price)}else{card.append(h,p)}card.append(preview,request);catalog.appendChild(card)
 });
 var en=await sb.from("enrollments").select("courses(id,title,description)");
 var list=((en.data)||[]).map(function(x){return x.courses}).filter(Boolean);
