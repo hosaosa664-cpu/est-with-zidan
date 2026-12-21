@@ -157,6 +157,29 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
 .bar i{background:var(--blue)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
+
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#182238;--muted:#68748b;--blue:#5b5ce2;--hi:#eeefff;--line:#e6e8f1;--grid:#f0f1f8;--navy:#24234f;--onnavy:#fff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111528;--surface:#1a2038;--ink:#f3f5ff;--muted:#a8b0c8;--blue:#999aff;--hi:#2d3159;--line:#303751;--grid:#242b45;--navy:#20264a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111528;--surface:#1a2038;--ink:#f3f5ff;--muted:#a8b0c8;--blue:#999aff;--hi:#2d3159;--line:#303751;--grid:#242b45;--navy:#20264a;color-scheme:dark}
+body{background:var(--bg);color:var(--ink)}
+.logo span{background:var(--hi);color:var(--blue);border-radius:7px}
+.btn{background:var(--blue);border:1px solid var(--blue);color:#fff;border-radius:11px;box-shadow:0 4px 12px #5b5ce226;transition:transform .18s,box-shadow .18s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px #5b5ce233}
+.btn.alt{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn.hi{background:#ffcf70;border-color:#ffcf70;color:#29223a}
+.hero{background-image:radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--blue) 10%,transparent) 1px,transparent 0);background-size:22px 22px;border-bottom:1px solid var(--line)}
+.hero .wrap{padding-top:54px;padding-bottom:66px}
+.hero h1{letter-spacing:-.055em}
+.plot{border:1px solid var(--line);border-radius:22px;box-shadow:0 16px 44px #24234f16}
+.card{border-radius:17px;box-shadow:0 5px 22px #24234f0a;transition:transform .18s,box-shadow .18s}
+.card:hover{transform:translateY(-3px);box-shadow:0 12px 28px #24234f12}
+.topic{border-top-width:4px;border-radius:17px}
+.topic:nth-child(2){border-color:#ffad83}.topic:nth-child(3){border-color:#69c9ad}
+.tag{background:var(--hi);color:var(--blue);border-radius:99px}
+.band{background:var(--navy);color:var(--onnavy)}
+.band .card{background:color-mix(in srgb,var(--surface) 8%,var(--navy));border-color:#ffffff20;color:var(--onnavy)}
+.calculator .calc-result{background:linear-gradient(135deg,#5b5ce2,#8586f3);border-radius:18px;color:#fff}
+
 </style>
 </head>
 <body>
