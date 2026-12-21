@@ -42,6 +42,20 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
 .dashboard-columns{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:24px}.dashboard-panel{min-width:0}.dashboard-panel h2{font-size:22px;margin:0 0 12px}.dashboard-panel .courses{grid-template-columns:1fr;margin-top:0}.dashboard-full{margin-top:28px}@media(max-width:760px){.dashboard-columns{grid-template-columns:1fr;gap:8px}.signup-actions .btn{padding:10px 12px}}
 
 .zidan-mascot{position:fixed;z-index:50;right:18px;bottom:16px;display:flex;align-items:flex-end;gap:7px;max-width:min(330px,calc(100vw - 28px));font-family:inherit}.mascot-person{width:64px;flex:0 0 64px;filter:drop-shadow(0 2px 2px #0001);animation:mascotPop .35s ease-out}.mascot-person svg{width:100%;display:block}.mascot-bubble{position:relative;background:var(--surface,#fff);color:var(--ink,#26333d);border:1px solid var(--line,#e1e5e3);border-radius:12px;padding:13px 34px 12px 14px;box-shadow:0 5px 20px #00000012;display:grid;gap:4px;font-size:13px;line-height:1.4}.mascot-bubble strong{font-size:14px}.mascot-bubble span{color:var(--muted,#69747b)}.mascot-bubble a{color:var(--blue,#45677b);font-weight:700;text-decoration:none;margin-top:3px}.mascot-close{position:absolute;right:8px;top:6px;border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer}@keyframes mascotPop{from{transform:translateY(12px) scale(.9);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}@media(max-width:480px){.zidan-mascot{right:10px;bottom:10px}.mascot-person{width:50px;flex-basis:50px}.mascot-bubble{font-size:12px;padding:10px 30px 10px 11px}}
+
+/* A little extra personality without making the interface noisy */
+:root{--play-coral:#f1d8d1;--play-sage:#dce9df;--play-lilac:#e7e0f1;--play-sun:#f3e8c7}
+.card,.course-card,.plot{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.card:hover,.course-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--blue) 35%,var(--line));box-shadow:0 8px 22px #243b4510}
+.course-card .tag{background:var(--play-sage);color:#456052;padding:4px 10px;border-radius:99px;letter-spacing:0}
+.course-card:nth-child(2n) .tag{background:var(--play-lilac);color:#66557e}
+.course-card .price{letter-spacing:-.04em}
+.course-card .old{display:inline-block;margin-top:2px}
+.course-card .discount{display:inline-flex;margin:7px 0 0 8px;padding:3px 8px;border-radius:99px;background:var(--play-coral);color:#86594f;font-size:12px;font-weight:700;vertical-align:middle}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:7px}.hero .eyebrow:before{content:'✦';color:#c18b62;font-size:15px}
+.btn{transition:transform .15s ease,filter .15s ease}.btn:hover{transform:translateY(-1px);filter:brightness(1.04)}
+.zidan-mascot .mascot-person{transform-origin:bottom center}.zidan-mascot:hover .mascot-person{animation:mascotHello .45s ease}
+@keyframes mascotHello{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
 </style>
 <link rel="stylesheet" href="shared.css">
 </head>
@@ -111,7 +125,7 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
 <section class="dashboard-full"><h2 style="font-size:22px">Available courses</h2><p class="sub" style="margin-top:0">Your first session is free. To unlock the remaining sessions, arrange payment through WhatsApp and ask Zidan to verify it.</p><div id="catalog" class="courses"></div></section>
 </div>
 
-<aside class="zidan-mascot" id="zidanMascot" aria-label="Course offer"><div class="mascot-bubble"><button class="mascot-close" id="mascotClose" aria-label="Close">×</button><strong>Need a head start?</strong><span>EST 1 is currently on sale. Take a free lesson before you decide.</span><a href="account.html?mode=register">Explore courses</a></div><div class="mascot-person" aria-hidden="true"><svg viewBox="0 0 76 92"><circle cx="38" cy="20" r="15" fill="#d8a27d"/><path d="M23 18Q20 1 39 3Q56 3 54 19Q44 12 35 14Q29 18 23 18" fill="#49372f"/><circle cx="32" cy="21" r="1.7" fill="#26333d"/><circle cx="44" cy="21" r="1.7" fill="#26333d"/><path d="M34 28Q38 31 42 28" stroke="#8e5145" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M20 43Q38 34 56 43L63 77Q38 85 13 77Z" fill="#557887"/><path d="M30 41L38 51L46 41" fill="#f4f1e9"/><path d="M13 77L8 90M63 77L68 90" stroke="#26333d" stroke-width="5" stroke-linecap="round"/></svg></div></aside><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<aside class="zidan-mascot" id="zidanMascot" aria-label="Course offer"><div class="mascot-bubble"><button class="mascot-close" id="mascotClose" aria-label="Close">×</button><strong>Need a head start?</strong><span>All courses are 25% off right now. Try a free lesson before you decide!</span><a href="account.html?mode=register">Explore courses</a></div><div class="mascot-person" aria-hidden="true"><svg viewBox="0 0 76 92"><circle cx="38" cy="20" r="15" fill="#d8a27d"/><path d="M23 18Q20 1 39 3Q56 3 54 19Q44 12 35 14Q29 18 23 18" fill="#49372f"/><circle cx="32" cy="21" r="1.7" fill="#26333d"/><circle cx="44" cy="21" r="1.7" fill="#26333d"/><path d="M34 28Q38 31 42 28" stroke="#8e5145" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M20 43Q38 34 56 43L63 77Q38 85 13 77Z" fill="#557887"/><path d="M30 41L38 51L46 41" fill="#f4f1e9"/><path d="M13 77L8 90M63 77L68 90" stroke="#26333d" stroke-width="5" stroke-linecap="round"/></svg></div></aside><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="shared.js"></script>
 <script>
 var sb=supabase.createClient("https://hwhwgwdgdfuxfmapjrfz.supabase.co","sb_publishable_PAkQLGRLgqjPqSQeMrFj8g_-xKqRuoH");
@@ -155,7 +169,7 @@ $("out").onclick=function(){sb.auth.signOut()};
 
 async function loadDash(){
 initStudentNav("dashboard");
-var u=(await sb.auth.getUser()).data.user;if(!u)return show("login");$("zidanMascot").hidden=true;var deviceCheck=await claimDevice();if(deviceCheck.error){await sb.auth.signOut();show("login");return say(deviceCheck.error.message,"err");}
+var u=(await sb.auth.getUser()).data.user;if(!u)return show("login");var deviceCheck=await claimDevice();if(deviceCheck.error){await sb.auth.signOut();show("login");return say(deviceCheck.error.message,"err");}
 $("authWrap").hidden=true;$("dash").hidden=false;
 var p=(await sb.from("profiles").select("full_name,role").eq("id",u.id).single()).data||{};
 $("hello").textContent="Welcome"+(p.full_name?", "+p.full_name:"");
