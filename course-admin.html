@@ -16,10 +16,12 @@ function option(sel,items,label){sel.textContent="";items.forEach(x=>{var o=docu
 function btn(text,fn){var b=mk("button",text,"btn alt sm");b.onclick=fn;return b}
 async function loadStudentInsights(){
 var stats=el("insightStats"),box=el("studentInsights");stats.textContent="";box.textContent="";
-var [ar,pr,er]=await Promise.all([sb.from("attempts").select("user_id,score,total,scaled_score,created_at"),sb.from("lesson_progress").select("user_id,lesson_id"),sb.from("enrollments").select("user_id,course_id,payment_verified")]);
+var [ar,pr,er]=await Promise.all([sb.from("attempts").select("user_id,exam_id,score,total,scaled_score,created_at"),sb.from("lesson_progress").select("user_id,lesson_id"),sb.from("enrollments").select("user_id,course_id,payment_verified")]);
 var attempts=ar.data||[],progress=pr.data||[],enroll=er.data||[];
 var cards=[["Students",students.length],["Exam attempts",attempts.length],["Verified enrollments",enroll.filter(x=>x.payment_verified).length],["Pending payments",enroll.filter(x=>!x.payment_verified).length]];
 cards.forEach(x=>{var d=mk("div",null,"card");d.append(mk("strong",String(x[1])));d.append(mk("div",x[0],"muted"));stats.append(d)});
+var exams=(await sb.from("exams").select("id,title")).data||[];
+exams.forEach(ex=>{var ea=attempts.filter(x=>x.exam_id===ex.id);if(!ea.length)return;var avg=Math.round(ea.reduce((n,x)=>n+(x.total?100*x.score/x.total:0),0)/ea.length);var line=mk("div",null,"row");line.append(mk("span",ex.title+" · "+ea.length+" attempts · "+avg+"% average raw accuracy"));box.append(line)});
 students.forEach(s=>{
 var mine=attempts.filter(x=>x.user_id===s.id),avg=mine.length?Math.round(mine.reduce((n,x)=>n+(x.total?100*x.score/x.total:0),0)/mine.length):null;
 var myEn=enroll.filter(x=>x.user_id===s.id),completed=progress.filter(x=>x.user_id===s.id).length;
