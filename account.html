@@ -90,11 +90,10 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
 <div class="top"><a class="logo" href="index.html" style="margin:0">EST with <span>Zidan</span></a><button class="btn alt" id="out">Log out</button></div>
 <h1 id="hello">Welcome</h1>
 <p class="sub" id="roleNote" style="margin-top:0"></p><p><a class="btn alt" id="adm" href="admin.html" hidden style="width:auto;display:inline-block;margin:0">Open admin area</a></p>
-<p><a class="btn" href="exam.html" style="width:auto;display:inline-block;margin:0;text-decoration:none">Practice exams</a> <a class="btn alt" href="bank.html" style="display:inline-block;margin:0 0 0 8px;text-decoration:none">Question bank</a></p>
-<h2 style="margin-top:28px;font-size:24px">Your performance</h2><div id="myPerformance" class="courses"><div class="empty">Your exam and question-bank results will appear here after you practise.</div></div>
-<h2 style="margin-top:28px;font-size:24px">Your courses</h2>
-<div id="courses" class="courses"></div>
-<h2 style="margin-top:28px;font-size:24px">Available courses</h2><p class="sub" style="margin-top:0">Your first session is free. To unlock the remaining sessions, arrange payment through WhatsApp and ask Zidan to verify it.</p><div id="catalog" class="courses"></div>
+<section style="margin-top:22px"><h2 style="font-size:24px">My courses</h2><p class="sub" style="margin-top:0">Your enrolled courses are here. Select a course to continue your lessons.</p><div id="courses" class="courses"></div></section>
+<nav aria-label="Study tools" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:22px"><a class="btn alt" href="exam.html" style="text-decoration:none">Practice exams</a><a class="btn alt" href="bank.html" style="text-decoration:none">Question bank</a><a class="btn alt" href="progress.html" style="text-decoration:none">My progress</a></nav>
+<details style="margin-top:22px"><summary style="font-weight:700;cursor:pointer;padding:12px 0">My performance</summary><div id="myPerformance" class="courses"><div class="empty">Your exam and question-bank results will appear here after you practise.</div></div></details>
+<details style="margin-top:10px"><summary style="font-weight:700;cursor:pointer;padding:12px 0">Explore other courses</summary><p class="sub" style="margin-top:0">Your first session is free. To unlock the remaining sessions, arrange payment through WhatsApp and ask Zidan to verify it.</p><div id="catalog" class="courses"></div></details>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -108,16 +107,19 @@ document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){
 function busy(f,on){f.querySelector("button[type=submit]").disabled=on}
 function nice(e){var m=(e&&e.message)||"Something went wrong. Please try again.";return /invalid login/i.test(m)?"Wrong email or password.":/not confirmed/i.test(m)?"Please confirm your email first. Check your inbox.":m}
 var back=location.origin+location.pathname;
+function deviceToken(){var key="est_zidan_registered_device";var token=localStorage.getItem(key);if(!token){var a=new Uint8Array(32);crypto.getRandomValues(a);token=Array.from(a).map(x=>x.toString(16).padStart(2,"0")).join("");localStorage.setItem(key,token)}return token}
+async function claimDevice(){return await sb.rpc("claim_session",{p_device_token:deviceToken()})}
+
 
 $("login").onsubmit=async function(e){e.preventDefault();busy(this,true);say("");
 var r=await sb.auth.signInWithPassword({email:$("le").value.trim(),password:$("lp").value});
-busy(this,false);if(r.error)return say(nice(r.error),"err");await sb.rpc("claim_session");loadDash()};
+busy(this,false);if(r.error)return say(nice(r.error),"err");var lock=await claimDevice();if(lock.error){await sb.auth.signOut();return say(lock.error.message,"err")}loadDash()};
 
 $("register").onsubmit=async function(e){e.preventDefault();busy(this,true);say("");
 var r=await sb.auth.signUp({email:$("re").value.trim(),password:$("rp").value,options:{data:{full_name:$("rn").value.trim(),phone:$("rphone").value.trim(),school:$("rschool").value.trim(),exam_target:$("rexam").value,has_taken_trials:$("rtrials").value,trial_scores:$("rscores").value.trim(),previous_teachers:$("rteachers").value.trim(),target_score:$("rtarget").value.trim(),target_college:$("rcollege").value.trim(),target_faculty:$("rfaculty").value.trim(),parent_whatsapp:$("rparent").value.trim()},emailRedirectTo:back}});
 busy(this,false);
 if(r.error)return say(nice(r.error),"err");
-if(r.data.session){await sb.rpc("claim_session");loadDash()}else say("Almost done. We sent a confirmation link to your email. Open it, then log in.","ok")};
+if(r.data.session){var lock=await claimDevice();if(lock.error){await sb.auth.signOut();return say(lock.error.message,"err")}loadDash()}else say("Almost done. We sent a confirmation link to your email. Open it, then log in.","ok")};
 
 $("forgot").onsubmit=async function(e){e.preventDefault();busy(this,true);say("");
 var r=await sb.auth.resetPasswordForEmail($("fe").value.trim(),{redirectTo:back});
@@ -133,7 +135,7 @@ recovering=false;loadDash()};
 $("out").onclick=function(){sb.auth.signOut()};
 
 async function loadDash(){
-initStudentNav("dashboard");
+
 var u=(await sb.auth.getUser()).data.user;if(!u)return show("login");
 $("authWrap").hidden=true;$("dash").hidden=false;
 var p=(await sb.from("profiles").select("full_name,role").eq("id",u.id).single()).data||{};
