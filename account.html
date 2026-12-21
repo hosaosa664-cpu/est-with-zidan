@@ -36,6 +36,12 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
 .small{font-size:14px;color:var(--muted);margin-top:6px}
 .empty{border:2px dashed var(--line);border-radius:12px;padding:22px;color:var(--muted)}
 [hidden]{display:none!important}
+
+/* Friendly, low-friction registration flow */
+.signup-progress{margin:20px 0 26px}.signup-progress-top{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:8px}.signup-progress-top strong{color:var(--blue)}.signup-track{height:7px;background:var(--grid);border-radius:20px;overflow:hidden}.signup-track i{display:block;height:100%;background:var(--blue);border-radius:20px;transition:width .25s}.signup-dots{display:flex;gap:7px;margin-top:10px}.signup-dots span{width:7px;height:7px;border-radius:50%;background:var(--line)}.signup-dots span.active{background:var(--blue);width:20px;border-radius:8px}.signup-step h2{font-size:21px;margin-top:8px}.signup-step[hidden]{display:none!important}.optional{font-weight:400;color:var(--muted);font-size:12px}.choice-grid{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}.choice{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:9px 13px;font:600 14px inherit;cursor:pointer}.choice.selected{border-color:var(--blue);background:var(--grid);color:var(--blue)}.signup-actions{display:flex;gap:10px;margin-top:22px}.signup-actions .btn{margin:0;flex:1}.signup-actions .btn[hidden]{display:none!important}
+.dashboard-columns{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:24px}.dashboard-panel{min-width:0}.dashboard-panel h2{font-size:22px;margin:0 0 12px}.dashboard-panel .courses{grid-template-columns:1fr;margin-top:0}.dashboard-full{margin-top:28px}@media(max-width:760px){.dashboard-columns{grid-template-columns:1fr;gap:8px}.signup-actions .btn{padding:10px 12px}}
+
+.zidan-mascot{position:fixed;z-index:50;right:18px;bottom:16px;display:flex;align-items:flex-end;gap:7px;max-width:min(330px,calc(100vw - 28px));font-family:inherit}.mascot-person{width:64px;flex:0 0 64px;filter:drop-shadow(0 2px 2px #0001);animation:mascotPop .35s ease-out}.mascot-person svg{width:100%;display:block}.mascot-bubble{position:relative;background:var(--surface,#fff);color:var(--ink,#26333d);border:1px solid var(--line,#e1e5e3);border-radius:12px;padding:13px 34px 12px 14px;box-shadow:0 5px 20px #00000012;display:grid;gap:4px;font-size:13px;line-height:1.4}.mascot-bubble strong{font-size:14px}.mascot-bubble span{color:var(--muted,#69747b)}.mascot-bubble a{color:var(--blue,#45677b);font-weight:700;text-decoration:none;margin-top:3px}.mascot-close{position:absolute;right:8px;top:6px;border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer}@keyframes mascotPop{from{transform:translateY(12px) scale(.9);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}@media(max-width:480px){.zidan-mascot{right:10px;bottom:10px}.mascot-person{width:50px;flex-basis:50px}.mascot-bubble{font-size:12px;padding:10px 30px 10px 11px}}
 </style>
 <link rel="stylesheet" href="shared.css">
 </head>
@@ -53,21 +59,31 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
 </form>
 <form id="register" data-view hidden>
 <h1>Create your account</h1>
-<label for="rn">Full name</label><input id="rn" type="text" autocomplete="name" required>
-<label for="re">Email</label><input id="re" type="email" autocomplete="email" required>
-<label for="rp">Password (at least 8 characters)</label><input id="rp" type="password" autocomplete="new-password" minlength="8" required>
-<h2 style="font-size:20px;margin-top:24px">Your study plan</h2><p class="sub" style="margin-top:0">These details help Zidan recommend the right course and track your progress.</p>
-<label for="rphone">Your WhatsApp number</label><input id="rphone" type="tel" placeholder="+20..." required>
-<label for="rschool">School</label><input id="rschool" required>
-<label for="rexam">Which exam are you preparing for?</label><select id="rexam" required><option value="">Choose your exam</option><option>SAT</option><option>EST 1</option><option>EST 2</option><option>ACT 2</option><option>Other / Not sure yet</option></select>
-<label for="rtrials">Have you taken any trials or mock exams?</label><select id="rtrials" required><option value="">Choose one</option><option value="true">Yes</option><option value="false">No</option></select>
-<label for="rscores">Previous trial scores</label><textarea id="rscores" rows="2" placeholder="Include exam and date if possible"></textarea>
-<label for="rteachers">Previous teachers / tutors and their names</label><textarea id="rteachers" rows="2" placeholder="Names, if any"></textarea>
-<label for="rtarget">Your target score</label><input id="rtarget" placeholder="e.g. 750 SAT Math / 90 EST" required>
-<label for="rcollege">Which college are you targeting?</label><input id="rcollege" required>
-<label for="rfaculty">Which faculty / major?</label><input id="rfaculty" placeholder="e.g. Engineering, Medicine" required>
-<label for="rparent">Parent's WhatsApp number</label><input id="rparent" type="tel" placeholder="+20..." required>
-<button class="btn" type="submit">Create account</button>
+<p class="sub" style="margin-top:4px">A few quick steps. You can skip the details you don't have yet.</p>
+<div class="signup-progress" aria-label="Signup progress"><div class="signup-progress-top"><span id="signupStepLabel">Step 1 of 3 · Account</span><strong id="signupPercent">33%</strong></div><div class="signup-track"><i id="signupFill" style="width:33%"></i></div><div class="signup-dots"><span class="active"></span><span></span><span></span></div></div>
+<section class="signup-step active" data-step="0">
+<h2>Let's get you started</h2><p class="sub">Just the essentials to create your account.</p>
+<label for="rn">What should we call you?</label><input id="rn" type="text" autocomplete="name" placeholder="Your full name" required>
+<label for="re">Email address</label><input id="re" type="email" autocomplete="email" placeholder="you@example.com" required>
+<label for="rp">Create a password</label><input id="rp" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+</section>
+<section class="signup-step" data-step="1" hidden>
+<h2>What are you preparing for?</h2><p class="sub">Choose what fits. You can skip this and update it later.</p>
+<label>Which exam are you preparing for?</label><div class="choice-grid" id="examChoices"><button type="button" class="choice" data-value="SAT">SAT</button><button type="button" class="choice" data-value="EST 1">EST 1</button><button type="button" class="choice" data-value="EST 2">EST 2</button><button type="button" class="choice" data-value="ACT 2">ACT 2</button><button type="button" class="choice" data-value="Other / Not sure yet">Not sure yet</button></div><select id="rexam" hidden><option value="">Not selected</option><option>SAT</option><option>EST 1</option><option>EST 2</option><option>ACT 2</option><option>Other / Not sure yet</option></select>
+<label for="rschool">School <span class="optional">Optional</span></label><input id="rschool" placeholder="Your school">
+<label>Have you taken a trial or mock exam? <span class="optional">Optional</span></label><div class="choice-grid" id="trialChoices"><button type="button" class="choice" data-value="true">Yes</button><button type="button" class="choice" data-value="false">Not yet</button></div><select id="rtrials" hidden><option value="">Not selected</option><option value="true">Yes</option><option value="false">No</option></select>
+<label for="rscores">Previous scores <span class="optional">Optional</span></label><textarea id="rscores" rows="2" placeholder="Add scores whenever you're ready"></textarea>
+</section>
+<section class="signup-step" data-step="2" hidden>
+<h2>Tell us about your goals</h2><p class="sub">These details help Zidan guide your study plan. Everything here is optional.</p>
+<label for="rphone">Your WhatsApp number <span class="optional">Optional</span></label><input id="rphone" type="tel" autocomplete="tel" placeholder="+20...">
+<label for="rparent">Parent's WhatsApp number <span class="optional">Optional</span></label><input id="rparent" type="tel" placeholder="+20...">
+<label for="rtarget">Target score <span class="optional">Optional</span></label><input id="rtarget" placeholder="e.g. 750 SAT Math / 90 EST">
+<label for="rcollege">Target college <span class="optional">Optional</span></label><input id="rcollege" placeholder="Your preferred college">
+<label for="rfaculty">Faculty / major <span class="optional">Optional</span></label><input id="rfaculty" placeholder="e.g. Engineering, Medicine">
+<label for="rteachers">Previous teachers / tutors <span class="optional">Optional</span></label><textarea id="rteachers" rows="2" placeholder="Names, if you'd like to share"></textarea>
+</section>
+<div class="signup-actions"><button type="button" class="btn alt" id="signupBack" hidden>Back</button><button type="button" class="btn" id="signupNext">Continue</button><button class="btn" id="signupSubmit" type="submit" hidden>Create my account</button></div>
 <p class="sub">Already have an account? <button type="button" class="link" data-go="login">Log in</button></p>
 </form>
 <form id="forgot" data-view hidden>
@@ -91,23 +107,25 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
 <h1 id="hello">Welcome</h1>
 <p class="sub" id="roleNote" style="margin-top:0"></p><p><a class="btn alt" id="adm" href="admin.html" hidden style="width:auto;display:inline-block;margin:0">Open admin area</a></p>
 <p><a class="btn" href="exam.html" style="width:auto;display:inline-block;margin:0;text-decoration:none">Practice exams</a> <a class="btn alt" href="bank.html" style="display:inline-block;margin:0 0 0 8px;text-decoration:none">Question bank</a></p>
-<h2 style="margin-top:28px;font-size:24px">Your performance</h2><div id="myPerformance" class="courses"><div class="empty">Your exam and question-bank results will appear here after you practise.</div></div>
-<h2 style="margin-top:28px;font-size:24px">Your courses</h2>
-<div id="courses" class="courses"></div>
-<h2 style="margin-top:28px;font-size:24px">Available courses</h2><p class="sub" style="margin-top:0">Your first session is free. To unlock the remaining sessions, arrange payment through WhatsApp and ask Zidan to verify it.</p><div id="catalog" class="courses"></div>
+<div class="dashboard-columns"><section class="dashboard-panel"><h2>Your performance</h2><div id="myPerformance" class="courses"><div class="empty">Your exam and question-bank results will appear here after you practise.</div></div></section><section class="dashboard-panel"><h2>Your courses</h2><div id="courses" class="courses"></div></section></div>
+<section class="dashboard-full"><h2 style="font-size:22px">Available courses</h2><p class="sub" style="margin-top:0">Your first session is free. To unlock the remaining sessions, arrange payment through WhatsApp and ask Zidan to verify it.</p><div id="catalog" class="courses"></div></section>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<aside class="zidan-mascot" id="zidanMascot" aria-label="Course offer"><div class="mascot-bubble"><button class="mascot-close" id="mascotClose" aria-label="Close">×</button><strong>Need a head start?</strong><span>EST 1 is currently on sale. Take a free lesson before you decide.</span><a href="account.html?mode=register">Explore courses</a></div><div class="mascot-person" aria-hidden="true"><svg viewBox="0 0 76 92"><circle cx="38" cy="20" r="15" fill="#d8a27d"/><path d="M23 18Q20 1 39 3Q56 3 54 19Q44 12 35 14Q29 18 23 18" fill="#49372f"/><circle cx="32" cy="21" r="1.7" fill="#26333d"/><circle cx="44" cy="21" r="1.7" fill="#26333d"/><path d="M34 28Q38 31 42 28" stroke="#8e5145" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M20 43Q38 34 56 43L63 77Q38 85 13 77Z" fill="#557887"/><path d="M30 41L38 51L46 41" fill="#f4f1e9"/><path d="M13 77L8 90M63 77L68 90" stroke="#26333d" stroke-width="5" stroke-linecap="round"/></svg></div></aside><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="shared.js"></script>
 <script>
 var sb=supabase.createClient("https://hwhwgwdgdfuxfmapjrfz.supabase.co","sb_publishable_PAkQLGRLgqjPqSQeMrFj8g_-xKqRuoH");
 var $=function(i){return document.getElementById(i)},msg=$("msg"),recovering=false;
 function say(t,k){msg.textContent=t||"";msg.className="msg "+(k||"")}
 function show(v){document.querySelectorAll("[data-view]").forEach(function(f){f.hidden=f.id!==v});$("authWrap").hidden=false;$("dash").hidden=true;say("")}
-document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){show(b.dataset.go)}});
+document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){show(b.dataset.go);if(b.dataset.go==="register")updateSignupStep(0)}});
+var signupStep=0;function updateSignupStep(n){signupStep=Math.max(0,Math.min(2,n));document.querySelectorAll(".signup-step").forEach(function(s){var active=Number(s.dataset.step)===signupStep;s.hidden=!active;s.classList.toggle("active",active)});$("signupStepLabel").textContent=["Step 1 of 3 · Account","Step 2 of 3 · Exam","Step 3 of 3 · Your goals"][signupStep];$("signupPercent").textContent=[ "33%","67%","100%"][signupStep];$("signupFill").style.width=[ "33%","67%","100%"][signupStep];document.querySelectorAll(".signup-dots span").forEach(function(d,i){d.classList.toggle("active",i===signupStep)});$("signupBack").hidden=signupStep===0;$("signupNext").hidden=signupStep===2;$("signupSubmit").hidden=signupStep!==2}
+$("signupNext").onclick=function(){var fields=Array.from(document.querySelectorAll('.signup-step[data-step="0"] [required]'));for(var f of fields){if(!f.reportValidity())return}updateSignupStep(signupStep+1)};$("signupBack").onclick=function(){updateSignupStep(signupStep-1)};
+function wireChoices(container,select){document.querySelectorAll("#"+container+" .choice").forEach(function(b){b.onclick=function(){document.querySelectorAll("#"+container+" .choice").forEach(function(x){x.classList.remove("selected")});b.classList.add("selected");$(select).value=b.dataset.value}})}wireChoices("examChoices","rexam");wireChoices("trialChoices","rtrials");document.querySelectorAll('[data-go="register"]').forEach(function(b){b.addEventListener("click",function(){updateSignupStep(0)})});
+
 function busy(f,on){f.querySelector("button[type=submit]").disabled=on}
 function nice(e){var m=(e&&e.message)||"Something went wrong. Please try again.";return /invalid login/i.test(m)?"Wrong email or password.":/not confirmed/i.test(m)?"Please confirm your email first. Check your inbox.":m}
-var back=location.origin+location.pathname;
+var back=location.origin+location.pathname;var mc=$("zidanMascot");$("mascotClose").onclick=function(){mc.hidden=true};
 function deviceToken(){var key="est_zidan_registered_device";var token=localStorage.getItem(key);if(!token){var a=new Uint8Array(32);crypto.getRandomValues(a);token=Array.from(a).map(x=>x.toString(16).padStart(2,"0")).join("");localStorage.setItem(key,token)}return token}
 async function claimDevice(){return await sb.rpc("claim_session",{p_device_token:deviceToken()})}
 
