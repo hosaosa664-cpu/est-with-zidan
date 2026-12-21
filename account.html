@@ -56,6 +56,16 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
 <label for="rn">Full name</label><input id="rn" type="text" autocomplete="name" required>
 <label for="re">Email</label><input id="re" type="email" autocomplete="email" required>
 <label for="rp">Password (at least 8 characters)</label><input id="rp" type="password" autocomplete="new-password" minlength="8" required>
+<h2 style="font-size:20px;margin-top:24px">Your study plan</h2><p class="sub" style="margin-top:0">These details help Zidan recommend the right course and track your progress.</p>
+<label for="rphone">Your WhatsApp number</label><input id="rphone" type="tel" placeholder="+20..." required>
+<label for="rexam">Which exam are you preparing for?</label><select id="rexam" required><option value="">Choose your exam</option><option>SAT</option><option>EST 1</option><option>EST 2</option><option>ACT 2</option><option>Other / Not sure yet</option></select>
+<label for="rtrials">Have you taken any trials or mock exams?</label><select id="rtrials" required><option value="">Choose one</option><option value="true">Yes</option><option value="false">No</option></select>
+<label for="rscores">Previous trial scores</label><textarea id="rscores" rows="2" placeholder="Include exam and date if possible"></textarea>
+<label for="rteachers">Previous teachers / tutors and their names</label><textarea id="rteachers" rows="2" placeholder="Names, if any"></textarea>
+<label for="rtarget">Your target score</label><input id="rtarget" placeholder="e.g. 750 SAT Math / 90 EST" required>
+<label for="rcollege">Which college are you targeting?</label><input id="rcollege" required>
+<label for="rfaculty">Which faculty / major?</label><input id="rfaculty" placeholder="e.g. Engineering, Medicine" required>
+<label for="rparent">Parent's WhatsApp number</label><input id="rparent" type="tel" placeholder="+20..." required>
 <button class="btn" type="submit">Create account</button>
 <p class="sub">Already have an account? <button type="button" class="link" data-go="login">Log in</button></p>
 </form>
@@ -102,7 +112,7 @@ var r=await sb.auth.signInWithPassword({email:$("le").value.trim(),password:$("l
 busy(this,false);if(r.error)return say(nice(r.error),"err");await sb.rpc("claim_session");loadDash()};
 
 $("register").onsubmit=async function(e){e.preventDefault();busy(this,true);say("");
-var r=await sb.auth.signUp({email:$("re").value.trim(),password:$("rp").value,options:{data:{full_name:$("rn").value.trim()},emailRedirectTo:back}});
+var r=await sb.auth.signUp({email:$("re").value.trim(),password:$("rp").value,options:{data:{full_name:$("rn").value.trim(),phone:$("rphone").value.trim(),exam_target:$("rexam").value,has_taken_trials:$("rtrials").value,trial_scores:$("rscores").value.trim(),previous_teachers:$("rteachers").value.trim(),target_score:$("rtarget").value.trim(),target_college:$("rcollege").value.trim(),target_faculty:$("rfaculty").value.trim(),parent_whatsapp:$("rparent").value.trim()},emailRedirectTo:back}});
 busy(this,false);
 if(r.error)return say(nice(r.error),"err");
 if(r.data.session){await sb.rpc("claim_session");loadDash()}else say("Almost done. We sent a confirmation link to your email. Open it, then log in.","ok")};
