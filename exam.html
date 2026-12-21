@@ -39,7 +39,7 @@ dialog::backdrop{background:rgba(5,10,25,.6)}
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
 <script src="shared.js"></script>
 <script>
-var ex,qs=[],mods=[],nm=1,mi=0,qi=0,ans={},flag={},cut={},sat=true,left=0,tk,hl=false,me,A=$("app");
+var ex,qs=[],mods=[],nm=1,mi=0,qi=0,ans={},flag={},cut={},highlighted={},sat=true,left=0,tk,hl=false,me,A=$("app");
 var REF=["Circle: $A=\\pi r^2$ and $C=2\\pi r$","Rectangle: $A=\\ell w$","Triangle: $A=\\tfrac12 bh$","Right triangle: $a^2+b^2=c^2$","Special right triangles: sides $x,\\ x\\sqrt3,\\ 2x$ and $x,\\ x,\\ x\\sqrt2$","Box: $V=\\ell wh$. Cylinder: $V=\\pi r^2h$","Sphere: $V=\\tfrac43\\pi r^3$. Cone: $V=\\tfrac13\\pi r^2h$. Pyramid: $V=\\tfrac13\\ell wh$","A circle has $360$ degrees, or $2\\pi$ radians."];
 function mm(el){if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})}
 function fmt(s){s=Math.max(s,0);return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
@@ -50,7 +50,7 @@ var r=(await sb.from("exams").select("id,title,company,sat_style,minutes_per_mod
 A.innerHTML='<div class="top"><a class="logo" href="index.html">EST with <span>Zidan</span></a><a class="btn alt sm" href="account.html">Dashboard</a></div><h1>Practice exams</h1><p class="muted">Pick how you want to sit each exam. SAT style copies the Bluebook app: modules, timer, Desmos, flagging and review.</p>';
 if(!r.length)A.append(mk("div","No exams are published yet.","card"));
 r.forEach(function(e){var c=mk("div",null,"card");c.append(mk("h3",e.title),mk("p",(e.company||"")+" · "+e.minutes_per_module+" min per module","muted"));
-[["SAT style","sat",e.sat_style],["Plain","plain",!e.sat_style]].forEach(function(o){var a=mk("a","Start: "+o[0],"btn sm"+(o[2]?"":" alt"));a.href="exam.html?id="+e.id+"&style="+o[1];a.style.marginRight="8px";c.append(a)});A.append(c)})}
+[["SAT style","sat",e.sat_style],["EST style","est",!e.sat_style]].forEach(function(o){var a=mk("a","Start: "+o[0],"btn sm"+(o[2]?"":" alt"));a.href="exam.html?id="+e.id+"&style="+o[1];a.style.marginRight="8px";c.append(a)});A.append(c)})}
 
 async function start(id,s){
 ex=(await sb.from("exams").select("*").eq("id",id).maybeSingle()).data;
@@ -71,10 +71,13 @@ var top=mk("div",null,"bar"),xb=mk("button","Exit","btn alt sm"),tw=mk("div"),tm
 xb.onclick=function(){if(confirm("Exit this exam? Your answers will be lost.")){clearInterval(tk);location.href="exam.html"}};
 tm.id="tm";hb.onclick=function(){tm.hidden=!tm.hidden;hb.textContent=tm.hidden?"Show":"Hide"};
 tw.style.textAlign="right";tw.append(tm,hb);top.append(xb,tw);A.append(top);
-if(sat){var t=mk("div",null,"tools"),rb=mk("button","Reference","btn alt sm"),cb=mk("button","Calculator","btn alt sm"),ib=mk("button","Highlight","btn alt sm");
+if(sat){var t=mk("div",null,"tools"),rb=mk("button","Reference","btn alt sm"),cb=mk("button","Calculator","btn alt sm"),ib=mk("button","Highlight text","btn alt sm"),clear=mk("button","Clear highlights","btn alt sm");
 rb.onclick=function(){$("ref").showModal()};
 cb.onclick=function(){var c=$("calc");c.hidden=!c.hidden;var f=c.querySelector("iframe");if(!f.getAttribute("src"))f.src="https://www.desmos.com/calculator"};
-ib.onclick=function(){hl=!hl;ib.classList.toggle("on",hl)};t.append(rb,cb,ib);A.append(t)}
+ib.title="Select text in the question, then release to highlight it. Click again to turn highlighting off.";
+ib.onclick=function(){hl=!hl;ib.classList.toggle("on",hl);ib.textContent=hl?"Highlighting on":"Highlight text"};
+clear.onclick=function(){var body=$("qb").querySelector(".q");if(body){body.querySelectorAll("mark").forEach(function(m){m.replaceWith(document.createTextNode(m.textContent))});body.normalize();highlighted[L[qi].id]=body.innerHTML}};
+t.append(rb,cb,ib,clear);A.append(t)}
 var b=mk("div");b.id="qb";A.append(b);
 if(sat){var n=mk("div",null,"nav"),pb=mk("button","‹ Back","btn alt"),gb=mk("button",null,"btn alt"),nb=mk("button",null,"btn");gb.id="gb";nb.id="nb";
 pb.onclick=function(){if(qi>0){qi--;draw()}};nb.onclick=function(){if(qi<mods[mi].length-1){qi++;draw()}else openNav()};gb.onclick=openNav;n.append(pb,gb,nb);A.append(n)}
@@ -89,7 +92,7 @@ function qblock(q,n){var d=mk("div");
 if(sat){var h=mk("div",null,"qh"),f=mk("button",null,"btn alt sm");h.append(mk("span",n,"qn"),f);
 var fl=function(){f.textContent=flag[q.id]?"⚑ Flagged for review":"⚑ Flag for review"};fl();f.onclick=function(){flag[q.id]=!flag[q.id];fl()};d.append(h)}
 else d.append(mk("h3","Question "+n));
-d.append(mk("div",q.body,"q"));
+var qtext=mk("div",null,"q");qtext.innerHTML=highlighted[q.id]||q.body;d.append(qtext);
 if(q.image_url){var qi=mk("img");qi.src=q.image_url;qi.alt="Question graph or diagram";qi.loading="lazy";qi.style.cssText="display:block;max-width:100%;max-height:460px;object-fit:contain;margin:10px 0 18px;border-radius:10px";d.append(qi)}
 q.choices.forEach(function(t,i){var c=mk("div",null,"ch"),o=mk("button",null,"opt"),k=q.id+"_"+i;
 o.append(mk("span","ABCD"[i],"let"),mk("span",t));o.classList.toggle("sel",ans[q.id]===i);o.classList.toggle("cut",!!cut[k]);
@@ -116,8 +119,9 @@ if(q.image_url){var qi=mk("img");qi.src=q.image_url;qi.alt="Question graph or di
 d.append(mk("p","Your answer: "+(u==null?"none":"ABCD"[u])+". Correct answer: "+"ABCD"[k.answer]+".","muted"));
 if(k.explanation)d.append(mk("p",k.explanation));A.append(d);mm(d)})}
 
-function hlSel(){if(!hl)return;var s=getSelection();if(!s.rangeCount||s.isCollapsed)return;
-try{s.getRangeAt(0).surroundContents(document.createElement("mark"))}catch(e){}s.removeAllRanges()}
+function hlSel(){if(!sat||!hl)return;var s=getSelection();if(!s||!s.rangeCount||s.isCollapsed)return;
+var range=s.getRangeAt(0),body=$("qb").querySelector(".q");if(!body||!body.contains(range.commonAncestorContainer))return;
+try{var mark=document.createElement("mark");mark.appendChild(range.extractContents());range.insertNode(mark);body.normalize();highlighted[mods[mi][qi].id]=body.innerHTML;s.removeAllRanges()}catch(e){/* Keep the selection unchanged if it cannot be highlighted safely. */}}
 A.addEventListener("mouseup",hlSel);A.addEventListener("touchend",function(){setTimeout(hlSel,50)});
 
 (async function(){me=await need(false);if(!me)return;
