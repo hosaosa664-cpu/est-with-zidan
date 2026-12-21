@@ -27,7 +27,7 @@ var previewResult=await sb.rpc("get_public_course_preview",{p_course_id:courseId
 if(previewResult.error||!previewResult.data||!previewResult.data.course)return say("Course not found or it is not currently published.");
 var preview=previewResult.data,c=preview.course;
 $("ct").textContent=c.title;
-$("courseInfo").textContent=c.description||"Structured course lessons, learning materials and practice.";$("coursePrice").textContent=c.price_egp?Number(c.price_egp).toLocaleString("en-US")+" EGP":"Ask us";$("sessionCount").textContent=preview.lessons.length+" free";$("previewCount").textContent=preview.lessons.length;
+$("courseInfo").textContent=c.description||"Structured course lessons, learning materials and practice.";$("coursePrice").textContent=c.price_egp?Number(c.price_egp).toLocaleString("en-US")+" EGP":"Ask us";$("sessionCount").textContent=c.session_count||0;$("previewCount").textContent=c.free_session_count||0;
 $("request").href="https://wa.me/201035152547?text="+encodeURIComponent("Hi Zidan, I would like to enroll in "+c.title+". Please send me the payment details.");
 $("previewJoin").hidden=!isGuest;
 if(isGuest){
