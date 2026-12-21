@@ -1,124 +1,109 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Practice exams | EST with Zidan</title>
+<html lang="en"><head><meta charset="utf-8"><title>Admin | EST with Zidan</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-<link rel="stylesheet" href="shared.css">
-<style>
-.bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#tm{font:800 26px "Bricolage Grotesque",sans-serif}
-.tools{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin:12px 0}
-.tools .btn.on{background:var(--hi);border-color:var(--hi);color:#0e1a36}
-.qh{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px}
-.qn{background:var(--ink);color:var(--bg);font:800 20px "DM Sans",sans-serif;padding:6px 14px;border-radius:8px}
-.q{font:400 19px/1.7 Georgia,serif;margin:16px 0}
-.ch{display:flex;align-items:center;gap:10px;margin:12px 0}
-.opt{flex:1;display:flex;align-items:center;gap:12px;text-align:left;font:400 18px Georgia,serif;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:14px;cursor:pointer}
-.opt.sel{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
-.opt.cut span:last-child{text-decoration:line-through;opacity:.45}
-.let{width:30px;height:30px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;font:700 15px "DM Sans",sans-serif;flex:none}
-.x{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:transparent;color:var(--ink);font:700 14px "DM Sans",sans-serif;text-decoration:line-through;cursor:pointer}
-.nav{position:sticky;bottom:0;display:flex;justify-content:center;gap:10px;padding:12px 0 8px;background:var(--bg);border-top:1px solid var(--line);margin-top:20px}
-.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:8px}
-.cell{padding:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer}
-.cell.d{background:var(--ink);color:var(--bg)}.cell.f{outline:3px solid var(--hi)}
-mark{background:var(--hi);color:#0e1a36}
-#calc{position:fixed;right:0;bottom:0;width:min(100%,460px);height:70vh;z-index:5;background:var(--surface);border:2px solid var(--ink);border-radius:14px 14px 0 0;padding:8px}
-#calc iframe{width:100%;height:calc(100% - 40px);border:0}
-dialog{border:2px solid var(--ink);border-radius:14px;background:var(--surface);color:var(--ink);width:92%;max-width:460px}
-dialog::backdrop{background:rgba(5,10,25,.6)}
-</style></head>
-<body>
-<div class="wrap" id="app"><p class="muted">Loading…</p></div>
-<div id="calc" hidden><div class="bar"><b>Calculator</b><button class="btn alt sm" id="cx">Close</button></div><iframe title="Desmos graphing calculator"></iframe></div>
-<dialog id="ref"><h3>Reference sheet</h3><div id="rf"></div><button class="btn sm" onclick="this.closest('dialog').close()">Close</button></dialog>
-<dialog id="nv"><div id="ng" class="gr"></div><div class="bar" style="margin-top:14px"><button class="btn alt sm" id="nc">Close</button><button class="btn sm" id="nf">Finish module</button></div></dialog>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css"></head>
+<body><div class="wrap">
+<div class="top"><a class="logo" href="index.html">EST with <span>Zidan</span> admin</a><a class="btn alt sm" href="account.html">Dashboard</a></div>
+
+<div class="card"><h2>Courses</h2>
+<label for="ct">Title</label><input id="ct">
+<label for="cd">Description</label><input id="cd">
+<label><input type="checkbox" id="cp" style="width:auto"> Show on the public site</label>
+<button class="btn" id="addC" style="margin-top:10px">Add course</button><p class="msg" id="m1"></p><div id="cl"></div></div>
+
+<div class="card"><h2>Lessons</h2>
+<label for="lc">Course</label><select id="lc"></select>
+<label for="lm">Module name (optional)</label><input id="lm">
+<label for="lt">Lesson title</label><input id="lt">
+<label for="lp">Order number</label><input id="lp" type="number" value="1">
+<label for="lv">Video link (YouTube, Gumlet or Vimeo)</label><input id="lv" type="url">
+<button class="btn" id="addL" style="margin-top:10px">Add lesson</button><p class="msg" id="m2"></p><div id="ll"></div></div>
+
+<div class="card"><h2>Enroll a student</h2>
+<label for="es">Student</label><select id="es"></select>
+<label for="ec">Course</label><select id="ec"></select>
+<button class="btn" id="addE" style="margin-top:10px">Enroll</button><p class="msg" id="m3"></p><div id="el"></div></div>
+
+<div class="card"><h2>Exams</h2>
+<label for="xt">Exam title</label><input id="xt">
+<label for="xm">Minutes per module</label><input id="xm" type="number" value="35">
+<label><input type="checkbox" id="xp" style="width:auto"> Published</label>
+<button class="btn" id="addX" style="margin-top:10px">Add exam</button><p class="msg" id="m4"></p><div id="xl"></div>
+<h3 style="margin-top:18px">Add a question</h3>
+<label for="qx">Exam</label><select id="qx"></select>
+<label for="qm">Module number</label><input id="qm" type="number" value="1">
+<label for="qp">Question number</label><input id="qp" type="number" value="1">
+<label for="qb">Question (use $...$ for math)</label><textarea id="qb" rows="3"></textarea>
+<label for="qc0">Choice A</label><input id="qc0">
+<label for="qc1">Choice B</label><input id="qc1">
+<label for="qc2">Choice C</label><input id="qc2">
+<label for="qc3">Choice D</label><input id="qc3">
+<label for="qa">Correct answer</label><select id="qa"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
+<label for="qe">Explanation</label><textarea id="qe" rows="3"></textarea>
+<button class="btn" id="addQ" style="margin-top:10px">Add question</button><p class="msg" id="m5"></p><div id="ql"></div></div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
 <script src="shared.js"></script>
 <script>
-var ex,qs=[],mods=[],nm=1,mi=0,qi=0,ans={},flag={},cut={},sat=true,left=0,tk,hl=false,me,A=$("app");
-var REF=["Circle: $A=\\pi r^2$ and $C=2\\pi r$","Rectangle: $A=\\ell w$","Triangle: $A=\\tfrac12 bh$","Right triangle: $a^2+b^2=c^2$","Special right triangles: sides $x,\\ x\\sqrt3,\\ 2x$ and $x,\\ x,\\ x\\sqrt2$","Box: $V=\\ell wh$. Cylinder: $V=\\pi r^2h$","Sphere: $V=\\tfrac43\\pi r^3$. Cone: $V=\\tfrac13\\pi r^2h$. Pyramid: $V=\\tfrac13\\ell wh$","A circle has $360$ degrees, or $2\\pi$ radians."];
-function mm(el){if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})}
-function fmt(s){s=Math.max(s,0);return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
-function gate(h,p,b,fn){A.textContent="";var c=mk("div",null,"card");c.append(mk("h2",h),mk("p",p,"muted"));var x=mk("button",b,"btn");x.onclick=fn;c.append(x);A.append(c)}
+var courses=[],studs=[];
+function note(id,t,bad){var m=$(id);m.textContent=t;m.className="msg"+(bad?" err":"")}
+function fill(sel,items,label){sel.textContent="";items.forEach(function(x){var o=mk("option",label(x));o.value=x.id;sel.appendChild(o)})}
+function rowBtn(parent,text,btnText,fn){var r=mk("div",null,"row");r.appendChild(mk("span",text));var b=mk("button",btnText,"btn alt sm");b.onclick=fn;r.appendChild(b);parent.appendChild(r)}
+async function load(){
+courses=(await sb.from("courses").select("id,title,is_published").order("created_at")).data||[];
+studs=(await sb.from("profiles").select("id,full_name,email").eq("role","student").order("created_at")).data||[];
+fill($("lc"),courses,function(c){return c.title});fill($("ec"),courses,function(c){return c.title});
+fill($("es"),studs,function(s){return(s.full_name||"No name")+" ("+s.email+")"});
+var cl=$("cl");cl.textContent="";
+courses.forEach(function(c){var r=mk("div",null,"row");r.appendChild(mk("span",c.title+(c.is_published?"":" (hidden)")));
+var g=mk("span");var t=mk("button",c.is_published?"Hide":"Publish","btn alt sm");t.onclick=async function(){await sb.from("courses").update({is_published:!c.is_published}).eq("id",c.id);load()};
+var d=mk("button","Delete","btn alt sm");d.style.marginLeft="6px";d.onclick=async function(){if(confirm("Delete this course and its lessons?")){await sb.from("courses").delete().eq("id",c.id);load()}};
+g.append(t,d);r.appendChild(g);cl.appendChild(r)});
+loadL();loadE()}
+async function loadL(){var ll=$("ll");ll.textContent="";var id=$("lc").value;if(!id)return;
+var ls=(await sb.from("lessons").select("id,title,position").eq("course_id",id).order("position")).data||[];
+ls.forEach(function(l){rowBtn(ll,l.position+". "+l.title,"Delete",async function(){if(confirm("Delete this lesson?")){await sb.from("lessons").delete().eq("id",l.id);loadL()}})})}
+async function loadE(){var el=$("el");el.textContent="";
+var en=(await sb.from("enrollments").select("user_id,course_id")).data||[];
+en.forEach(function(e){var s=studs.find(function(x){return x.id===e.user_id}),c=courses.find(function(x){return x.id===e.course_id});
+if(s&&c)rowBtn(el,(s.full_name||s.email)+" → "+c.title,"Remove",async function(){await sb.from("enrollments").delete().eq("user_id",e.user_id).eq("course_id",e.course_id);loadE()})})}
+$("lc").onchange=loadL;
+$("addC").onclick=async function(){var t=$("ct").value.trim();if(!t)return note("m1","Enter a title.",1);
+var r=await sb.from("courses").insert({title:t,description:$("cd").value.trim(),is_published:$("cp").checked});
+if(r.error)return note("m1",r.error.message,1);$("ct").value="";$("cd").value="";note("m1","Course added.");load()};
+$("addL").onclick=async function(){var t=$("lt").value.trim();if(!t||!$("lc").value)return note("m2","Choose a course and enter a title.",1);
+var r=await sb.from("lessons").insert({course_id:$("lc").value,module_title:$("lm").value.trim()||null,title:t,position:+$("lp").value||0,video_url:$("lv").value.trim()||null});
+if(r.error)return note("m2",r.error.message,1);$("lt").value="";$("lv").value="";$("lp").value=(+$("lp").value||0)+1;note("m2","Lesson added.");loadL()};
+$("addE").onclick=async function(){if(!$("es").value||!$("ec").value)return note("m3","Choose a student and a course.",1);
+var r=await sb.from("enrollments").insert({user_id:$("es").value,course_id:$("ec").value});
+note("m3",r.error?(r.error.code==="23505"?"Already enrolled.":r.error.message):"Student enrolled.",!!r.error);loadE()};
 
-async function list(){
-var r=(await sb.from("exams").select("id,title,company,sat_style,minutes_per_module").eq("is_published",true).order("created_at")).data||[];
-A.innerHTML='<div class="top"><a class="logo" href="index.html">EST with <span>Zidan</span></a><a class="btn alt sm" href="account.html">Dashboard</a></div><h1>Practice exams</h1><p class="muted">Pick how you want to sit each exam. SAT style copies the Bluebook app: modules, timer, Desmos, flagging and review.</p>';
-if(!r.length)A.append(mk("div","No exams are published yet.","card"));
-r.forEach(function(e){var c=mk("div",null,"card");c.append(mk("h3",e.title),mk("p",(e.company||"")+" · "+e.minutes_per_module+" min per module","muted"));
-[["SAT style","sat",e.sat_style],["Plain","plain",!e.sat_style]].forEach(function(o){var a=mk("a","Start: "+o[0],"btn sm"+(o[2]?"":" alt"));a.href="exam.html?id="+e.id+"&style="+o[1];a.style.marginRight="8px";c.append(a)});A.append(c)})}
-
-async function start(id,s){
-ex=(await sb.from("exams").select("*").eq("id",id).maybeSingle()).data;
-if(!ex){A.textContent="Exam not found.";return}
-qs=(await sb.from("questions").select("*").eq("exam_id",id).order("module").order("position")).data||[];
-if(!qs.length){A.textContent="This exam has no questions yet.";return}
-sat=s?s==="sat":ex.sat_style;
-var g={};qs.forEach(function(q){(g[q.module]=g[q.module]||[]).push(q)});
-mods=Object.keys(g).sort(function(a,b){return a-b}).map(function(k){return g[k]});nm=mods.length;if(!sat)mods=[qs];
-mi=0;modIntro()}
-
-function modIntro(){var n=mods[mi].length,m=ex.minutes_per_module*(sat?1:nm);
-gate(sat?"Module "+(mi+1)+" of "+mods.length:ex.title,n+" questions, "+m+" minutes. The timer starts when you press Start.","Start",function(){left=m*60;qi=0;tk=setInterval(tick,1000);shell()})}
-function tick(){left--;var t=$("tm");if(t)t.textContent=fmt(left);if(left<=0)endMod()}
-
-function shell(){A.textContent="";
-var top=mk("div",null,"bar"),xb=mk("button","Exit","btn alt sm"),tw=mk("div"),tm=mk("div",fmt(left)),hb=mk("button","Hide","btn alt sm");
-xb.onclick=function(){if(confirm("Exit this exam? Your answers will be lost.")){clearInterval(tk);location.href="exam.html"}};
-tm.id="tm";hb.onclick=function(){tm.hidden=!tm.hidden;hb.textContent=tm.hidden?"Show":"Hide"};
-tw.style.textAlign="right";tw.append(tm,hb);top.append(xb,tw);A.append(top);
-if(sat){var t=mk("div",null,"tools"),rb=mk("button","Reference","btn alt sm"),cb=mk("button","Calculator","btn alt sm"),ib=mk("button","Highlight","btn alt sm");
-rb.onclick=function(){$("ref").showModal()};
-cb.onclick=function(){var c=$("calc");c.hidden=!c.hidden;var f=c.querySelector("iframe");if(!f.getAttribute("src"))f.src="https://www.desmos.com/calculator"};
-ib.onclick=function(){hl=!hl;ib.classList.toggle("on",hl)};t.append(rb,cb,ib);A.append(t)}
-var b=mk("div");b.id="qb";A.append(b);
-if(sat){var n=mk("div",null,"nav"),pb=mk("button","‹ Back","btn alt"),gb=mk("button",null,"btn alt"),nb=mk("button",null,"btn");gb.id="gb";nb.id="nb";
-pb.onclick=function(){if(qi>0){qi--;draw()}};nb.onclick=function(){if(qi<mods[mi].length-1){qi++;draw()}else openNav()};gb.onclick=openNav;n.append(pb,gb,nb);A.append(n)}
-else{var s=mk("button","Submit exam","btn");s.onclick=function(){if(confirm("Submit your answers now?"))endMod()};A.append(s)}
-draw()}
-
-function draw(){var L=mods[mi],b=$("qb");b.textContent="";
-if(!sat){L.forEach(function(q,i){b.append(qblock(q,i+1))});mm(b);return}
-b.append(qblock(L[qi],qi+1));$("gb").textContent=(qi+1)+" of "+L.length+" ▾";$("nb").textContent=qi==L.length-1?"Review":"Next ›";mm(b);scrollTo(0,0)}
-
-function qblock(q,n){var d=mk("div");
-if(sat){var h=mk("div",null,"qh"),f=mk("button",null,"btn alt sm");h.append(mk("span",n,"qn"),f);
-var fl=function(){f.textContent=flag[q.id]?"⚑ Flagged for review":"⚑ Flag for review"};fl();f.onclick=function(){flag[q.id]=!flag[q.id];fl()};d.append(h)}
-else d.append(mk("h3","Question "+n));
-d.append(mk("div",q.body,"q"));
-q.choices.forEach(function(t,i){var c=mk("div",null,"ch"),o=mk("button",null,"opt"),k=q.id+"_"+i;
-o.append(mk("span","ABCD"[i],"let"),mk("span",t));o.classList.toggle("sel",ans[q.id]===i);o.classList.toggle("cut",!!cut[k]);
-o.onclick=function(){ans[q.id]=i;d.querySelectorAll(".opt").forEach(function(e,j){e.classList.toggle("sel",j===i)})};c.append(o);
-if(sat){var x=mk("button","ABCD"[i],"x");x.title="Cross out this choice";x.onclick=function(){cut[k]=!cut[k];o.classList.toggle("cut",!!cut[k])};c.append(x)}
-d.append(c)});return d}
-
-function openNav(){var g=$("ng");g.textContent="";
-mods[mi].forEach(function(q,i){var b=mk("button",i+1,"cell"+(ans[q.id]!=null?" d":"")+(flag[q.id]?" f":""));b.onclick=function(){qi=i;$("nv").close();draw()};g.append(b)});
-$("nv").showModal()}
-
-function endMod(){clearInterval(tk);if($("nv").open)$("nv").close();$("calc").hidden=true;
-if(mi<mods.length-1){mi++;modIntro()}else finish()}
-
-async function finish(){A.textContent="Scoring…";var s=qs.filter(function(q){return ans[q.id]===q.answer}).length;
-await sb.from("attempts").insert({user_id:me.user.id,exam_id:ex.id,score:s,total:qs.length,answers:ans});
-A.textContent="";var c=mk("div",null,"card"),a=mk("a","Back to exams","btn");a.href="exam.html";
-c.append(mk("h1",s+" / "+qs.length),mk("p",Math.round(s/qs.length*100)+"% correct on "+ex.title,"muted"),a);A.append(c);
-qs.forEach(function(q,i){var d=mk("div",null,"card"),u=ans[q.id];
-d.append(mk("b",(i+1)+". "+(u===q.answer?"Correct":u==null?"Not answered":"Incorrect")),mk("div",q.body,"q"),
-mk("p","Your answer: "+(u==null?"none":"ABCD"[u])+". Correct answer: "+"ABCD"[q.answer]+".","muted"));
-if(q.explanation)d.append(mk("p",q.explanation));A.append(d);mm(d)})}
-
-function hlSel(){if(!hl)return;var s=getSelection();if(!s.rangeCount||s.isCollapsed)return;
-try{s.getRangeAt(0).surroundContents(document.createElement("mark"))}catch(e){}s.removeAllRanges()}
-A.addEventListener("mouseup",hlSel);A.addEventListener("touchend",function(){setTimeout(hlSel,50)});
-
-(async function(){me=await need(false);if(!me)return;
-REF.forEach(function(t){$("rf").append(mk("p",t))});mm($("rf"));
-$("cx").onclick=function(){$("calc").hidden=true};$("nc").onclick=function(){$("nv").close()};
-$("nf").onclick=function(){if(confirm("Finish this module? You cannot come back to it."))endMod()};
-var p=new URLSearchParams(location.search);p.get("id")?start(p.get("id"),p.get("style")):list()})();
+async function loadX(){
+var xs=(await sb.from("exams").select("id,title,is_published").order("created_at")).data||[];
+fill($("qx"),xs,function(x){return x.title});
+var xl=$("xl");xl.textContent="";
+xs.forEach(function(x){var r=mk("div",null,"row");r.appendChild(mk("span",x.title+(x.is_published?"":" (hidden)")));
+var g=mk("span"),t=mk("button",x.is_published?"Hide":"Publish","btn alt sm");
+t.onclick=async function(){await sb.from("exams").update({is_published:!x.is_published}).eq("id",x.id);loadX()};
+var d=mk("button","Delete","btn alt sm");d.style.marginLeft="6px";
+d.onclick=async function(){if(confirm("Delete this exam and its questions?")){await sb.from("exams").delete().eq("id",x.id);loadX()}};
+g.append(t,d);r.appendChild(g);xl.appendChild(r)});
+loadQ()}
+async function loadQ(){var ql=$("ql");ql.textContent="";var id=$("qx").value;if(!id)return;
+var qs=(await sb.from("questions").select("id,module,position,body").eq("exam_id",id).order("module").order("position")).data||[];
+qs.forEach(function(q){rowBtn(ql,"M"+q.module+" Q"+q.position+": "+q.body.slice(0,50),"Delete",async function(){if(confirm("Delete this question?")){await sb.from("questions").delete().eq("id",q.id);loadQ()}})})}
+$("qx").onchange=loadQ;
+$("addX").onclick=async function(){var t=$("xt").value.trim();if(!t)return note("m4","Enter a title.",1);
+var r=await sb.from("exams").insert({title:t,company:"EST with Zidan",minutes_per_module:+$("xm").value||35,is_published:$("xp").checked});
+if(r.error)return note("m4",r.error.message,1);$("xt").value="";note("m4","Exam added.");loadX()};
+$("addQ").onclick=async function(){var body=$("qb").value.trim(),ch=[0,1,2,3].map(function(i){return $("qc"+i).value.trim()});
+if(!$("qx").value||!body||ch.some(function(c){return!c}))return note("m5","Choose an exam and fill the question and all 4 choices.",1);
+var r=await sb.from("questions").insert({exam_id:$("qx").value,module:+$("qm").value||1,position:+$("qp").value||1,body:body,choices:ch}).select("id").single();
+if(r.error)return note("m5",r.error.message,1);
+var k=await sb.from("question_keys").insert({question_id:r.data.id,answer:+$("qa").value,explanation:$("qe").value.trim()||null});
+if(k.error){await sb.from("questions").delete().eq("id",r.data.id);return note("m5",k.error.message,1)}
+["qb","qe","qc0","qc1","qc2","qc3"].forEach(function(i){$(i).value=""});
+$("qp").value=(+$("qp").value||0)+1;note("m5","Question added.");loadQ()};
+need(true).then(function(a){if(a){load();loadX()}});
 </script></body></html>
