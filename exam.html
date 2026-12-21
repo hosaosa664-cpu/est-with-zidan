@@ -46,16 +46,14 @@ function fmt(s){s=Math.max(s,0);return Math.floor(s/60)+":"+("0"+s%60).slice(-2)
 function gate(h,p,b,fn){A.textContent="";var c=mk("div",null,"card");c.append(mk("h2",h),mk("p",p,"muted"));var x=mk("button",b,"btn");x.onclick=fn;c.append(x);A.append(c)}
 
 async function list(){
-var r=(await sb.from("exams").select("id,title,company,sat_style,minutes_per_module,score_enabled").eq("is_published",true).order("created_at")).data||[];
+var r=(await sb.from("exams").select("id,title,company,sat_style,minutes_per_module,score_enabled,is_free").eq("is_published",true).order("created_at")).data||[];if(!me)r=r.filter(function(x){return x.is_free});
 A.innerHTML='<div class="top"><a class="logo" href="index.html">EST with <span>Zidan</span></a><a class="btn alt sm" href="account.html">Dashboard</a></div><h1>Practice exams</h1><p class="muted">Pick how you want to sit each exam. SAT style copies the Bluebook app: modules, timer, Desmos, flagging and review.</p>';
 if(!r.length)A.append(mk("div","No exams are published yet.","card"));
 r.forEach(function(e){var c=mk("div",null,"card");c.append(mk("h3",e.title),mk("p",(e.company||"")+" · "+e.minutes_per_module+" min per module"+(e.score_enabled?" · SAT score out of 800":""),"muted"));
 [["SAT style","sat",e.sat_style],["EST style","est",!e.sat_style]].forEach(function(o){var a=mk("a","Start: "+o[0],"btn sm"+(o[2]?"":" alt"));a.href="exam.html?id="+e.id+"&style="+o[1];a.style.marginRight="8px";c.append(a)});A.append(c)})}
 
 async function start(id,s){
-ex=(await sb.from("exams").select("*").eq("id",id).maybeSingle()).data;
-if(!ex){A.textContent="Exam not found.";return}
-qs=(await sb.from("questions").select("*").eq("exam_id",id).order("module").order("position")).data||[];
+if(!me){var pub=await sb.rpc("get_public_exam",{p_exam_id:id});if(pub.error||!pub.data){A.textContent="This exam is not available for public access.";return}ex=pub.data.exam;qs=pub.data.questions||[]}else{ex=(await sb.from("exams").select("*").eq("id",id).maybeSingle()).data;if(!ex){A.textContent="Exam not found.";return}qs=(await sb.from("questions").select("*").eq("exam_id",id).order("module").order("position")).data||[];}
 if(!qs.length){A.textContent="This exam has no questions yet.";return}
 sat=s?s==="sat":ex.sat_style;
 var g={};qs.forEach(function(q){(g[q.module]=g[q.module]||[]).push(q)});
@@ -108,11 +106,11 @@ function endMod(){clearInterval(tk);if($("nv").open)$("nv").close();$("calc").hi
 if(mi<mods.length-1){mi++;modIntro()}else finish()}
 
 async function finish(){A.textContent="Scoring…";
-var r=await sb.rpc("submit_attempt",{p_exam:ex.id,p_answers:ans});
+var r=await sb.rpc(me?"submit_attempt":"submit_public_exam",{p_exam:ex.id,p_answers:ans});
 if(r.error){A.textContent="";var e=mk("div",null,"card"),rb=mk("button","Try again","btn");rb.onclick=finish;e.append(mk("h2","Could not save your attempt"),mk("p",r.error.message,"muted"),rb);A.append(e);return}
 var s=r.data.score,T=r.data.total,K={};r.data.keys.forEach(function(k){K[k.id]=k});
 A.textContent="";var c=mk("div",null,"card"),a=mk("a","Back to exams","btn");a.href="exam.html";
-c.append(mk("h1",s+" / "+T),mk("p",Math.round(s/T*100)+"% correct on "+ex.title,"muted"));if(r.data.score_enabled&&r.data.scaled_score!=null){c.append(mk("div",r.data.scaled_score+" / 800","score-display"));c.append(mk("p","SAT-style practice score · 10-point intervals","muted"))}c.append(a);A.append(c);
+c.append(mk("h1",s+" / "+T),mk("p",Math.round(s/T*100)+"% correct on "+ex.title,"muted"));if(r.data.score_enabled&&r.data.scaled_score!=null){c.append(mk("div",r.data.scaled_score+" / 800","score-display"));c.append(mk("p","SAT-style practice score · 10-point intervals","muted"))}c.append(a);if(!me){var join=mk("a","Create an account to save your progress","btn alt");join.href="account.html?mode=register";join.style.marginLeft="8px";c.append(join)}A.append(c);
 qs.forEach(function(q,i){var d=mk("div",null,"card"),u=ans[q.id],k=K[q.id]||{};
 d.append(mk("b",(i+1)+". "+(u===k.answer?"Correct":u==null?"Not answered":"Incorrect")),mk("div",q.body,"q"));
 if(q.image_url){var qi=mk("img");qi.src=q.image_url;qi.alt="Question graph or diagram";qi.loading="lazy";qi.style.cssText="display:block;max-width:100%;max-height:460px;object-fit:contain;margin:10px 0 18px;border-radius:10px";d.append(qi)}
@@ -124,7 +122,7 @@ var range=s.getRangeAt(0),body=$("qb").querySelector(".q");if(!body||!body.conta
 try{var mark=document.createElement("mark");mark.appendChild(range.extractContents());range.insertNode(mark);body.normalize();highlighted[mods[mi][qi].id]=body.innerHTML;s.removeAllRanges()}catch(e){/* Keep the selection unchanged if it cannot be highlighted safely. */}}
 A.addEventListener("mouseup",hlSel);A.addEventListener("touchend",function(){setTimeout(hlSel,50)});
 
-(async function(){me=await need(false);if(!me)return;initStudentNav("exams");
+(async function(){var ss=(await sb.auth.getSession()).data.session;me=ss?await need(false):null;if(ss&&!me)return;if(me)initStudentNav("exams");
 REF.forEach(function(t){$("rf").append(mk("p",t))});mm($("rf"));
 $("cx").onclick=function(){$("calc").hidden=true};$("nc").onclick=function(){$("nv").close()};
 $("nf").onclick=function(){if(confirm("Finish this module? You cannot come back to it."))endMod()};
