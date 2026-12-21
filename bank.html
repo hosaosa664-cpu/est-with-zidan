@@ -49,7 +49,7 @@ if(result){var fb=mk("div",null,"feedback");fb.append(mk("strong",result.correct
 else if(saved){card.append(mk("p",saved.correct?"Last attempt: correct":"Last attempt: incorrect","muted"))}
 root.append(card)})}
 async function init(){
-me=await need(false);if(!me)return;
+me=await need(false);if(!me)return;initStudentNav("bank");
 var r=await sb.from("questions").select("id,body,choices,image_url,topic").is("exam_id",null).order("topic").order("id");
 if(r.error){$("count").textContent="Could not load the question bank: "+r.error.message;return}
 allQuestions=r.data||[];
