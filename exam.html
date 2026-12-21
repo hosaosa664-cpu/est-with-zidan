@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <link rel="stylesheet" href="shared.css">
 <style>
-.bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.score-display{font:800 clamp(42px,8vw,64px) "Bricolage Grotesque",sans-serif;margin:14px 0;color:var(--blue)}\n.bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
 #tm{font:800 26px "Bricolage Grotesque",sans-serif}
 .tools{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin:12px 0}
 .tools .btn.on{background:var(--hi);border-color:var(--hi);color:#0e1a36}
@@ -46,10 +46,10 @@ function fmt(s){s=Math.max(s,0);return Math.floor(s/60)+":"+("0"+s%60).slice(-2)
 function gate(h,p,b,fn){A.textContent="";var c=mk("div",null,"card");c.append(mk("h2",h),mk("p",p,"muted"));var x=mk("button",b,"btn");x.onclick=fn;c.append(x);A.append(c)}
 
 async function list(){
-var r=(await sb.from("exams").select("id,title,company,sat_style,minutes_per_module").eq("is_published",true).order("created_at")).data||[];
+var r=(await sb.from("exams").select("id,title,company,sat_style,minutes_per_module,score_enabled").eq("is_published",true).order("created_at")).data||[];
 A.innerHTML='<div class="top"><a class="logo" href="index.html">EST with <span>Zidan</span></a><a class="btn alt sm" href="account.html">Dashboard</a></div><h1>Practice exams</h1><p class="muted">Pick how you want to sit each exam. SAT style copies the Bluebook app: modules, timer, Desmos, flagging and review.</p>';
 if(!r.length)A.append(mk("div","No exams are published yet.","card"));
-r.forEach(function(e){var c=mk("div",null,"card");c.append(mk("h3",e.title),mk("p",(e.company||"")+" · "+e.minutes_per_module+" min per module","muted"));
+r.forEach(function(e){var c=mk("div",null,"card");c.append(mk("h3",e.title),mk("p",(e.company||"")+" · "+e.minutes_per_module+" min per module"+(e.score_enabled?" · SAT score out of 800":""),"muted"));
 [["SAT style","sat",e.sat_style],["EST style","est",!e.sat_style]].forEach(function(o){var a=mk("a","Start: "+o[0],"btn sm"+(o[2]?"":" alt"));a.href="exam.html?id="+e.id+"&style="+o[1];a.style.marginRight="8px";c.append(a)});A.append(c)})}
 
 async function start(id,s){
@@ -112,7 +112,7 @@ var r=await sb.rpc("submit_attempt",{p_exam:ex.id,p_answers:ans});
 if(r.error){A.textContent="";var e=mk("div",null,"card"),rb=mk("button","Try again","btn");rb.onclick=finish;e.append(mk("h2","Could not save your attempt"),mk("p",r.error.message,"muted"),rb);A.append(e);return}
 var s=r.data.score,T=r.data.total,K={};r.data.keys.forEach(function(k){K[k.id]=k});
 A.textContent="";var c=mk("div",null,"card"),a=mk("a","Back to exams","btn");a.href="exam.html";
-c.append(mk("h1",s+" / "+T),mk("p",Math.round(s/T*100)+"% correct on "+ex.title,"muted"),a);A.append(c);
+c.append(mk("h1",s+" / "+T),mk("p",Math.round(s/T*100)+"% correct on "+ex.title,"muted"));if(r.data.score_enabled&&r.data.scaled_score!=null){c.append(mk("div",r.data.scaled_score+" / 800","score-display"));c.append(mk("p","SAT-style practice score · 10-point intervals","muted"))}c.append(a);A.append(c);
 qs.forEach(function(q,i){var d=mk("div",null,"card"),u=ans[q.id],k=K[q.id]||{};
 d.append(mk("b",(i+1)+". "+(u===k.answer?"Correct":u==null?"Not answered":"Incorrect")),mk("div",q.body,"q"));
 if(q.image_url){var qi=mk("img");qi.src=q.image_url;qi.alt="Question graph or diagram";qi.loading="lazy";qi.style.cssText="display:block;max-width:100%;max-height:460px;object-fit:contain;margin:10px 0 18px;border-radius:10px";d.append(qi)}
