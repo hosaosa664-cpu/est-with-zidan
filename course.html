@@ -47,7 +47,7 @@ function draw(){var box=$("list");box.textContent="";var last=null;
 lessons.forEach(function(l){if(l.module_title&&l.module_title!==last){last=l.module_title;var h=mk("h3",l.module_title);h.style.cssText="font-size:16px;margin-top:10px";box.appendChild(h)}
 var b=mk("button",(done[l.id]?"✓ ":"")+l.title,"les");b.dataset.id=l.id;b.onclick=function(){play(l)};box.appendChild(b)})}
 (async function(){
-me=await need(false);if(!me)return;isAdmin=me.p.role==="admin";
+me=await need(false);if(!me)return;initStudentNav("courses");isAdmin=me.p.role==="admin";
 var id=new URLSearchParams(location.search).get("id");
 var c=(await sb.from("courses").select("id,title").eq("id",id).maybeSingle()).data;
 if(!c){$("err").textContent="Course not found.";return}
