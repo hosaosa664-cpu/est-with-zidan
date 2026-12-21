@@ -85,6 +85,24 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
 .bar i{background:var(--blue)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
+
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#182238;--muted:#68748b;--blue:#5b5ce2;--hi:#eeefff;--line:#e6e8f1;--grid:#f0f1f8;--bad:#d94c5c;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#111528;--surface:#1a2038;--ink:#f3f5ff;--muted:#a8b0c8;--blue:#999aff;--hi:#2d3159;--line:#303751;--grid:#242b45;--bad:#ff8995;color-scheme:dark}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink)}
+.logo span{background:var(--hi);color:var(--blue);border-radius:7px}
+.box{border:1px solid var(--line);border-radius:20px;box-shadow:0 16px 42px #24234f12;padding:26px}
+.card{border-radius:16px;box-shadow:0 5px 22px #24234f0a}
+input{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+input:focus{outline:3px solid #5b5ce226;border-color:var(--blue)}
+.btn{background:var(--blue);border:1px solid var(--blue);border-radius:11px;color:#fff;box-shadow:0 4px 12px #5b5ce226}
+.btn.alt{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.signup-track{background:var(--grid)}.signup-track i{background:linear-gradient(90deg,#5b5ce2,#a18bff)}
+.signup-dots span.active{background:var(--blue)}
+.choice{border-radius:11px}.choice.selected{background:var(--hi);border-color:var(--blue);color:var(--blue)}
+.bar{background:var(--grid)}.bar i{background:linear-gradient(90deg,#5b5ce2,#71cdb0)}
+.zidan-mascot .mascot-bubble{border-radius:16px;box-shadow:0 10px 30px #24234f18}
+
 </style>
 <link rel="stylesheet" href="shared.css">
 </head>
