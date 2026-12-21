@@ -16,3 +16,16 @@ input,select,textarea{width:100%;font:inherit;padding:9px 11px;border:2px solid 
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
 .muted{color:var(--muted);font-size:14px}.msg{min-height:1.2em;font-size:14px;margin-top:8px}.err{color:var(--bad)}
 [hidden]{display:none!important}
+
+/* Student navigation: preserves the existing site colors and typography. */
+#studentSide{position:fixed;z-index:30;inset:0 auto 0 0;width:224px;padding:18px 12px;background:var(--surface);border-right:1px solid var(--line);overflow:auto}
+#studentSide .sn-brand{display:block;font:800 19px "Bricolage Grotesque",sans-serif;text-decoration:none;margin:2px 8px 20px;color:var(--ink)}
+#studentSide .sn-brand span{background:var(--hi);color:#0e1a36;padding:0 5px;border-radius:4px}
+#studentSide .sn-label{font-size:11px;letter-spacing:.08em;font-weight:700;color:var(--muted);margin:18px 9px 6px}
+#studentSide a{display:flex;align-items:center;gap:10px;padding:9px 10px;margin:2px 0;border-radius:9px;text-decoration:none;color:var(--muted);font-size:14px;font-weight:500}
+#studentSide a:hover,#studentSide a.active{background:var(--grid);color:var(--ink)}
+#studentSide a.active{font-weight:700}
+#studentMenu{display:none;position:fixed;z-index:31;top:10px;left:10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);padding:8px 11px;font:700 14px inherit}
+body.has-student-nav{padding-left:224px}
+body.has-student-nav>.wrap,body.has-student-nav>#app{max-width:980px}
+@media(max-width:760px){body.has-student-nav{padding-left:0;padding-top:48px}#studentSide{transform:translateX(-105%);transition:transform .2s;box-shadow:8px 0 24px #0002}#studentSide.open{transform:translateX(0)}#studentMenu{display:block}}
