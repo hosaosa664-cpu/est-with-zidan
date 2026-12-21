@@ -118,6 +118,7 @@ recovering=false;loadDash()};
 $("out").onclick=function(){sb.auth.signOut()};
 
 async function loadDash(){
+initStudentNav("dashboard");
 var u=(await sb.auth.getUser()).data.user;if(!u)return show("login");
 $("authWrap").hidden=true;$("dash").hidden=false;
 var p=(await sb.from("profiles").select("full_name,role").eq("id",u.id).single()).data||{};
