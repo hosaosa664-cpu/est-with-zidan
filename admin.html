@@ -24,6 +24,24 @@
 <label for="es">Student</label><select id="es"></select>
 <label for="ec">Course</label><select id="ec"></select>
 <button class="btn" id="addE" style="margin-top:10px">Enroll</button><p class="msg" id="m3"></p><div id="el"></div></div>
+
+<div class="card"><h2>Exams</h2>
+<label for="xt">Exam title</label><input id="xt">
+<label for="xm">Minutes per module</label><input id="xm" type="number" value="35">
+<label><input type="checkbox" id="xp" style="width:auto"> Published</label>
+<button class="btn" id="addX" style="margin-top:10px">Add exam</button><p class="msg" id="m4"></p><div id="xl"></div>
+<h3 style="margin-top:18px">Add a question</h3>
+<label for="qx">Exam</label><select id="qx"></select>
+<label for="qm">Module number</label><input id="qm" type="number" value="1">
+<label for="qp">Question number</label><input id="qp" type="number" value="1">
+<label for="qb">Question (use $...$ for math)</label><textarea id="qb" rows="3"></textarea>
+<label for="qc0">Choice A</label><input id="qc0">
+<label for="qc1">Choice B</label><input id="qc1">
+<label for="qc2">Choice C</label><input id="qc2">
+<label for="qc3">Choice D</label><input id="qc3">
+<label for="qa">Correct answer</label><select id="qa"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
+<label for="qe">Explanation</label><textarea id="qe" rows="3"></textarea>
+<button class="btn" id="addQ" style="margin-top:10px">Add question</button><p class="msg" id="m5"></p><div id="ql"></div></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="shared.js"></script>
@@ -60,5 +78,32 @@ if(r.error)return note("m2",r.error.message,1);$("lt").value="";$("lv").value=""
 $("addE").onclick=async function(){if(!$("es").value||!$("ec").value)return note("m3","Choose a student and a course.",1);
 var r=await sb.from("enrollments").insert({user_id:$("es").value,course_id:$("ec").value});
 note("m3",r.error?(r.error.code==="23505"?"Already enrolled.":r.error.message):"Student enrolled.",!!r.error);loadE()};
-need(true).then(function(a){if(a)load()});
+
+async function loadX(){
+var xs=(await sb.from("exams").select("id,title,is_published").order("created_at")).data||[];
+fill($("qx"),xs,function(x){return x.title});
+var xl=$("xl");xl.textContent="";
+xs.forEach(function(x){var r=mk("div",null,"row");r.appendChild(mk("span",x.title+(x.is_published?"":" (hidden)")));
+var g=mk("span"),t=mk("button",x.is_published?"Hide":"Publish","btn alt sm");
+t.onclick=async function(){await sb.from("exams").update({is_published:!x.is_published}).eq("id",x.id);loadX()};
+var d=mk("button","Delete","btn alt sm");d.style.marginLeft="6px";
+d.onclick=async function(){if(confirm("Delete this exam and its questions?")){await sb.from("exams").delete().eq("id",x.id);loadX()}};
+g.append(t,d);r.appendChild(g);xl.appendChild(r)});
+loadQ()}
+async function loadQ(){var ql=$("ql");ql.textContent="";var id=$("qx").value;if(!id)return;
+var qs=(await sb.from("questions").select("id,module,position,body").eq("exam_id",id).order("module").order("position")).data||[];
+qs.forEach(function(q){rowBtn(ql,"M"+q.module+" Q"+q.position+": "+q.body.slice(0,50),"Delete",async function(){if(confirm("Delete this question?")){await sb.from("questions").delete().eq("id",q.id);loadQ()}})})}
+$("qx").onchange=loadQ;
+$("addX").onclick=async function(){var t=$("xt").value.trim();if(!t)return note("m4","Enter a title.",1);
+var r=await sb.from("exams").insert({title:t,company:"EST with Zidan",minutes_per_module:+$("xm").value||35,is_published:$("xp").checked});
+if(r.error)return note("m4",r.error.message,1);$("xt").value="";note("m4","Exam added.");loadX()};
+$("addQ").onclick=async function(){var body=$("qb").value.trim(),ch=[0,1,2,3].map(function(i){return $("qc"+i).value.trim()});
+if(!$("qx").value||!body||ch.some(function(c){return!c}))return note("m5","Choose an exam and fill the question and all 4 choices.",1);
+var r=await sb.from("questions").insert({exam_id:$("qx").value,module:+$("qm").value||1,position:+$("qp").value||1,body:body,choices:ch}).select("id").single();
+if(r.error)return note("m5",r.error.message,1);
+var k=await sb.from("question_keys").insert({question_id:r.data.id,answer:+$("qa").value,explanation:$("qe").value.trim()||null});
+if(k.error){await sb.from("questions").delete().eq("id",r.data.id);return note("m5",k.error.message,1)}
+["qb","qe","qc0","qc1","qc2","qc3"].forEach(function(i){$(i).value=""});
+$("qp").value=(+$("qp").value||0)+1;note("m5","Question added.");loadQ()};
+need(true).then(function(a){if(a){load();loadX()}});
 </script></body></html>
