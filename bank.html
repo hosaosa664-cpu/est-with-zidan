@@ -18,7 +18,7 @@
 <div class="hero"><h1>Question Bank</h1><p>Build your skills topic by topic. Practice, check explanations, and revisit questions you missed.</p></div>
 <div class="card"><div class="filters">
 <input id="search" placeholder="Search questions..." aria-label="Search questions">
-<select id="topic" aria-label="Filter by SAT topic"><option value="">All SAT topics</option></select>
+<select id="examType" aria-label="Choose exam"><option value="SAT">SAT</option><option value="EST 1">EST 1</option><option value="EST 2">EST 2</option><option value="ACT 2">ACT 2</option></select><select id="topic" aria-label="Filter by topic"><option value="">All topics</option></select>
 <select id="status" aria-label="Filter by question status"><option value="all">All questions</option><option value="wrong">Questions I got wrong</option><option value="unanswered">Not attempted yet</option><option value="correct">Answered correctly</option><option value="repeated">Repeated mistakes (2+ wrong)</option></select>
 </div><p class="muted" id="count">Loading question bank…</p></div>
 <div id="questions"></div>
@@ -28,12 +28,12 @@
 var me,allQuestions=[],latest={},answered={},history={};
 function esc(s){return String(s||"")}
 function render(){
-var term=$("search").value.trim().toLowerCase(),topic=$("topic").value,status=$("status").value;
-var list=allQuestions.filter(function(q){var t=latest[q.id];return(!topic||q.topic===topic)&&(!term||(q.body+" "+(q.topic||"")).toLowerCase().includes(term))&&(status==="all"||(status==="wrong"&&t&&t.correct===false)||(status==="correct"&&t&&t.correct===true)||(status==="unanswered"&&!t)||(status==="repeated"&&(history[q.id]||{}).wrong>=2))});
+var term=$("search").value.trim().toLowerCase(),examType=$("examType").value,topic=$("topic").value,status=$("status").value;
+var list=allQuestions.filter(function(q){var t=latest[q.id];var category=(q.topic||"").match(/^(EST 1|EST 2|ACT 2) — /)?(q.topic||"").split(" — ")[0]:"SAT";var cleanTopic=category==="SAT"?(q.topic||""):(q.topic||"").slice(category.length+3);return category===examType&&(!topic||cleanTopic===topic)&&(!term||(q.body+" "+(q.topic||"")).toLowerCase().includes(term))&&(status==="all"||(status==="wrong"&&t&&t.correct===false)||(status==="correct"&&t&&t.correct===true)||(status==="unanswered"&&!t)||(status==="repeated"&&(history[q.id]||{}).wrong>=2))});
 $("count").textContent=list.length+" of "+allQuestions.length+" questions";
 var root=$("questions");root.textContent="";
 if(!list.length){root.append(mk("div","No questions match these filters. Try another topic or status.","empty"));return}
-list.forEach(function(q){var card=mk("section",null,"qcard"),tag=mk("span",q.topic||"Uncategorised","pill");card.append(tag,mk("span","SAT practice","pill"));var stats=history[q.id]||{total:0,wrong:0};if(stats.total)card.append(mk("span",stats.total+" attempts · "+stats.wrong+" wrong","pill"));
+list.forEach(function(q){var card=mk("section",null,"qcard"),category=(q.topic||"").match(/^(EST 1|EST 2|ACT 2) — /)?(q.topic||"").split(" — ")[0]:"SAT",cleanTopic=category==="SAT"?(q.topic||""):(q.topic||"").slice(category.length+3),tag=mk("span",cleanTopic||"Uncategorised","pill");card.append(tag,mk("span",category+" practice","pill"));var stats=history[q.id]||{total:0,wrong:0};if(stats.total)card.append(mk("span",stats.total+" attempts · "+stats.wrong+" wrong","pill"));
 card.append(mk("div",q.body,"qbody"));
 if(q.image_url){var im=mk("img");im.src=q.image_url;im.alt="Question graph or diagram";im.style.cssText="display:block;max-width:100%;max-height:420px;object-fit:contain;margin:12px 0";card.append(im)}
 var result=answered[q.id],saved=latest[q.id],chosen=result?result.chosen:null;
@@ -53,10 +53,10 @@ me=await need(false);if(!me)return;initStudentNav("bank");
 var r=await sb.from("questions").select("id,body,choices,image_url,topic").is("exam_id",null).order("topic").order("id");
 if(r.error){$("count").textContent="Could not load the question bank: "+r.error.message;return}
 allQuestions=r.data||[];
-var topics=[...new Set(allQuestions.map(function(q){return q.topic}).filter(Boolean))].sort();
+var topics=[...new Set(allQuestions.map(function(q){var x=q.topic||"";return /^(EST 1|EST 2|ACT 2) — /.test(x)?x.split(" — ").slice(1).join(" — "):x}).filter(Boolean))].sort();
 topics.forEach(function(t){var o=mk("option",t);o.value=t;$("topic").append(o)});
 var logs=await sb.from("practice_log").select("question_id,correct,created_at").order("created_at",{ascending:false});
 if(!logs.error)(logs.data||[]).forEach(function(x){if(x.question_id){if(!history[x.question_id])history[x.question_id]={total:0,wrong:0};history[x.question_id].total++;if(!x.correct)history[x.question_id].wrong++;if(!latest[x.question_id])latest[x.question_id]=x}});
-$("search").oninput=render;$("topic").onchange=render;$("status").onchange=render;render()}
+$("search").oninput=render;$("examType").onchange=function(){$("topic").value="";render()};$("topic").onchange=render;$("status").onchange=render;render()}
 init();
 </script></body></html>
