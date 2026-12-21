@@ -192,10 +192,15 @@ body{background:var(--bg);color:var(--ink)}
  .plot{margin-top:4px}
 }
 @media(max-width:380px){.cta{grid-template-columns:1fr}.hero .wrap{padding-top:26px}}
+
+html{scroll-behavior:smooth;scroll-padding-top:22px}#courses,#free-exams{scroll-margin-top:18px}
+.exam-category-grid{margin-top:22px}.exam-category{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--ink);min-height:205px}.exam-category .exam-icon{font-size:30px}.exam-category p{color:var(--muted);margin:0}.exam-category strong{margin-top:auto;color:var(--blue)}.exam-category:hover{transform:translateY(-3px)}
+@media(max-width:700px){.exam-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.exam-category{min-height:190px;padding:15px}.exam-category h3{font-size:17px}}
+@media(max-width:390px){.exam-category-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<aside class="zidan-mascot" id="zidanMascot" aria-label="Course offer"><div class="mascot-bubble"><button class="mascot-close" id="mascotClose" aria-label="Close">×</button><strong>Need a head start?</strong><span>All courses are 25% off right now. Try a free lesson before you decide!</span><a href="account.html?mode=register">Explore courses</a></div><div class="mascot-person" aria-hidden="true"><svg viewBox="0 0 76 92"><circle cx="38" cy="20" r="15" fill="#d8a27d"/><path d="M23 18Q20 1 39 3Q56 3 54 19Q44 12 35 14Q29 18 23 18" fill="#49372f"/><circle cx="32" cy="21" r="1.7" fill="#26333d"/><circle cx="44" cy="21" r="1.7" fill="#26333d"/><path d="M34 28Q38 31 42 28" stroke="#8e5145" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M20 43Q38 34 56 43L63 77Q38 85 13 77Z" fill="#557887"/><path d="M30 41L38 51L46 41" fill="#f4f1e9"/><path d="M13 77L8 90M63 77L68 90" stroke="#26333d" stroke-width="5" stroke-linecap="round"/></svg></div></aside><header class="hero">
+<aside class="zidan-mascot" id="zidanMascot" aria-label="Course offer"><div class="mascot-bubble"><button class="mascot-close" id="mascotClose" aria-label="Close">×</button><strong>Need a head start?</strong><span>All courses are 25% off right now. Try a free lesson before you decide!</span><a href="#courses">Explore courses</a></div><div class="mascot-person" aria-hidden="true"><svg viewBox="0 0 76 92"><circle cx="38" cy="20" r="15" fill="#d8a27d"/><path d="M23 18Q20 1 39 3Q56 3 54 19Q44 12 35 14Q29 18 23 18" fill="#49372f"/><circle cx="32" cy="21" r="1.7" fill="#26333d"/><circle cx="44" cy="21" r="1.7" fill="#26333d"/><path d="M34 28Q38 31 42 28" stroke="#8e5145" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M20 43Q38 34 56 43L63 77Q38 85 13 77Z" fill="#557887"/><path d="M30 41L38 51L46 41" fill="#f4f1e9"/><path d="M13 77L8 90M63 77L68 90" stroke="#26333d" stroke-width="5" stroke-linecap="round"/></svg></div></aside><header class="hero">
 <div class="wrap" style="display:block;padding-bottom:0">
 <nav><a class="logo" href="#top">EST with <span>Zidan</span></a>
 <div class="links"><a class="hide" href="#courses">Courses</a><a class="hide" href="#free">Free resources</a><a class="hide" href="#about">About</a><a class="hide" href="exam.html">Free practice exams</a><a class="btn alt" href="account.html">Log in</a></div></nav>
@@ -225,6 +230,16 @@ body{background:var(--bg);color:var(--ink)}
 <p style="color:var(--muted);margin:0">My approach: understand the method first, practice it until it is quick, and review every mistake until it stops repeating.</p></div>
 </div></section>
 
+
+<section class="band" id="free-exams"><div class="wrap">
+<span class="eyebrow">Open to everyone</span><h2>Free practice exams</h2>
+<p class="lead">Choose your exam. These practice sections are free for new visitors and enrolled students alike. More questions will be added soon.</p>
+<div class="grid g4 exam-category-grid">
+<a class="card exam-category" href="exam.html?category=EST%201"><span class="exam-icon">📘</span><h3>EST 1 Exams</h3><p>Practice for EST 1, with new questions coming soon.</p><strong>Explore EST 1 →</strong></a>
+<a class="card exam-category" href="exam.html?category=EST%202"><span class="exam-icon">📗</span><h3>EST 2 Exams</h3><p>Practice for EST 2, with new questions coming soon.</p><strong>Explore EST 2 →</strong></a>
+<a class="card exam-category" href="exam.html?category=ACT%202"><span class="exam-icon">📝</span><h3>ACT 2 Exams</h3><p>Practice for ACT 2, with new questions coming soon.</p><strong>Explore ACT 2 →</strong></a>
+<a class="card exam-category" href="exam.html?category=SAT"><span class="exam-icon">🎯</span><h3>SAT Exams</h3><p>Practice SAT Math, with new questions coming soon.</p><strong>Explore SAT →</strong></a>
+</div></div></section>
 <section style="padding-top:0"><div class="wrap">
 <h2>What you will learn</h2>
 <p class="lead">The question bank follows the four content areas of the digital SAT.</p>
