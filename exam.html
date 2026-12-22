@@ -64,7 +64,7 @@ if(pos===50)o='<path d="M100 270L250 45L540 270Z" fill="#dce9df" fill-opacity=".
 return o?S+o+E:'';
 }
 function questionText(q){var t=q.body||'';t=t.replace(/\s*Diagram:\s*[^.]*\.?$/,'').replace(/\s*Diagram points:\s*[^.]*\.?$/,'');if(q.position===29)t=t.replace(/Weekday\/weekend values:.*?\. What information/,'What information');if(q.position===30)t=t.replace(/ \(TV 12\/16, Heater 6\/9, Lights 14\/16, Computer 10\/6, Washer 5\/7, Fridge 24\/24, Others 3\/5\)/,'');return t;}
-function appendQuestionVisual(d,q){if(q.image_url){var im=mk('img');im.src=q.image_url;im.alt='Question graph or diagram';im.loading='lazy';im.style.cssText='display:block;max-width:100%;max-height:460px;object-fit:contain;margin:10px 0 18px;border-radius:10px';d.append(im);return}var markup=questionVisual(q.position);if(markup){var v=mk('div');v.innerHTML=markup;d.append(v)}}
+function appendQuestionVisual(d,q){if(!q.image_url)return;var im=mk('img');im.src=q.image_url;im.alt='Question graph or diagram';im.loading='lazy';im.style.cssText='display:block;max-width:100%;max-height:460px;object-fit:contain;margin:10px 0 18px;border-radius:10px';d.append(im)}
 
 function fmt(s){s=Math.max(s,0);return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
 function gate(h,p,b,fn){A.textContent="";var c=mk("div",null,"card");c.append(mk("h2",h),mk("p",p,"muted"));var x=mk("button",b,"btn");x.onclick=fn;c.append(x);A.append(c)}
