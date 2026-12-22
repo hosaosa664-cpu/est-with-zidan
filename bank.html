@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><title>Question Bank | EST with Zidan</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">\n<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"><link rel="stylesheet" href="shared.css">
 <style>
 .hero{padding:24px;border-radius:16px;background:var(--ink);color:var(--bg);margin:18px 0}.hero p{color:inherit;opacity:.75;margin:6px 0 0}
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.filters input,.filters select{width:100%;min-width:0}
@@ -24,7 +24,7 @@
 </div><p class="muted" id="count">Loading question bank…</p></div>
 <div id="questions"></div>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>\n<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>\n<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>\n<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>\n<script src="shared.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script><script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script><script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script><script src="shared.js"></script>
 <script>
 var me,allQuestions=[],latest={},answered={},history={};
 function renderRich(el,value){var html=String(value==null?"":value);html=html.replace(/(?:\s*<br\s*\/?>(?:\s|&nbsp;)*){2,}/gi,"<br>").replace(/<p(?:\s[^>]*)?>\s*(?:<br\s*\/?>(?:\s|&nbsp;)*)*<\/p>/gi,"").replace(/<div(?:\s[^>]*)?>\s*(?:<br\s*\/?>(?:\s|&nbsp;)*)*<\/div>/gi,"");el.innerHTML=window.DOMPurify?DOMPurify.sanitize(html):html;if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})}
