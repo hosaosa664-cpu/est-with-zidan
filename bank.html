@@ -2,7 +2,137 @@
 <html lang="en"><head><meta charset="utf-8"><title>Question Bank | EST with Zidan</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="shared.css"><script>window.MathJax={tex:{inlineMath:[['
+<style>
+.hero{padding:24px;border-radius:16px;background:var(--ink);color:var(--bg);margin:18px 0}.hero p{color:inherit;opacity:.75;margin:6px 0 0}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.filters input,.filters select{width:100%;min-width:0}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.qbody{font:18px/1.7 Georgia,serif;white-space:pre-wrap;margin:14px 0}
+.choice{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:12px;margin:8px 0;font:16px/1.5 Georgia,serif;cursor:pointer}
+.choice:disabled{cursor:default;opacity:1}.choice.good{border-color:#16834a;background:#e9f8ef;color:#123}.choice.bad{border-color:#c33;background:#fff0ef;color:#511}
+.feedback{padding:12px;border-radius:10px;background:var(--bg);margin-top:12px}
+.pill{display:inline-block;padding:3px 9px;border-radius:99px;background:var(--grid);font-size:12px;font-weight:700;margin-right:6px}
+@media(max-width:520px){.filters{grid-template-columns:1fr}}
+</style></head><body><main class="wrap wide">
+<div class="top"><a class="logo" href="index.html">EST with <span>Zidan</span></a><a class="btn alt sm" href="account.html">Dashboard</a></div>
+<div class="hero"><h1>Question Bank</h1><p>Build your skills topic by topic. Practice, check explanations, and revisit questions you missed.</p></div>
+<div class="card"><div class="filters">
+<input id="search" placeholder="Search questions..." aria-label="Search questions">
+<select id="examType" aria-label="Choose exam"><option value="SAT">SAT</option><option value="EST 1">EST 1</option><option value="EST 2">EST 2</option><option value="ACT 2">ACT 2</option></select><select id="domain" aria-label="Filter by domain"><option value="">All domains</option><option value="Math">Math</option></select><select id="topic" aria-label="Filter by topic"><option value="">All topics</option></select><select id="skill" aria-label="Filter by skill"><option value="">All skills</option></select>
+<select id="status" aria-label="Filter by question status"><option value="all">All questions</option><option value="wrong">Questions I got wrong</option><option value="unanswered">Not attempted yet</option><option value="correct">Answered correctly</option><option value="repeated">Repeated mistakes (2+ wrong)</option></select>
+</div><p class="muted" id="count">Loading question bank…</p></div>
+<div id="questions"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="shared.js"></script>
+<script>
+var me,allQuestions=[],latest={},answered={},history={};
+function esc(s){return String(s||"")}\nfunction renderRich(el,value){var html=String(value==null?"":value);el.innerHTML=window.DOMPurify?DOMPurify.sanitize(html,{USE_PROFILES:{html:true}}):esc(html).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([el]).catch(function(e){console.warn("Math rendering failed",e)})}
+function render(){
+var term=$("search").value.trim().toLowerCase(),examType=$("examType").value,domain=$("domain").value,topic=$("topic").value,skill=$("skill").value,status=$("status").value;
+var list=allQuestions.filter(function(q){var t=latest[q.id];var parts=(q.topic||"").split(" — "),category=/^(EST 1|EST 2|ACT 2)$/.test(parts[0])?parts.shift():"SAT",qDomain=parts[0]||"Uncategorised",qTopic=parts[1]||qDomain,qSkill=parts.slice(2).join(" — ");return category===examType&&(!domain||qDomain===domain)&&(!topic||qTopic===topic)&&(!skill||qSkill===skill)&&(!term||(q.body+" "+(q.topic||"")).toLowerCase().includes(term))&&(status==="all"||(status==="wrong"&&t&&t.correct===false)||(status==="correct"&&t&&t.correct===true)||(status==="unanswered"&&!t)||(status==="repeated"&&(history[q.id]||{}).wrong>=2))});
+$("count").textContent=list.length+" of "+allQuestions.length+" questions";
+var root=$("questions");root.textContent="";
+if(!list.length){root.append(mk("div","No questions match these filters. Try another topic or status.","empty"));return}
+list.forEach(function(q){var card=mk("section",null,"qcard"),parts=(q.topic||"").split(" — "),category=/^(EST 1|EST 2|ACT 2)$/.test(parts[0])?parts.shift():"SAT",domain=parts[0]||"Uncategorised",cleanTopic=parts[1]||domain,cleanSkill=parts.slice(2).join(" — ");card.append(mk("span",category+" practice","pill"),mk("span",domain,"pill"),mk("span",cleanTopic,"pill"));if(cleanSkill)card.append(mk("span",cleanSkill,"pill"));var stats=history[q.id]||{total:0,wrong:0};if(stats.total)card.append(mk("span",stats.total+" attempts · "+stats.wrong+" wrong","pill"));
+var bodyEl=mk("div",null,"qbody");renderRich(bodyEl,q.body);card.append(bodyEl);
+if(q.image_url){var im=mk("img");im.src=q.image_url;im.alt="Question graph or diagram";im.style.cssText="display:block;max-width:100%;max-height:420px;object-fit:contain;margin:12px 0";card.append(im)}
+var result=answered[q.id],saved=latest[q.id],chosen=result?result.chosen:null;
+(q.choices||[]).forEach(function(choice,i){var b=mk("button",null,"choice");var choiceText=mk("span");renderRich(choiceText,choice);b.append(mk("b","ABCD"[i]),choiceText);b.disabled=!!result;
+if(result&&i===result.answer)b.classList.add("good");if(result&&i===result.chosen&&!result.correct)b.classList.add("bad");
+b.onclick=async function(){card.querySelectorAll(".choice").forEach(function(x){x.disabled=true});
+var res=await sb.rpc("answer_bank_question",{p_question:q.id,p_chosen:i});
+if(res.error){card.querySelectorAll(".choice").forEach(function(x){x.disabled=false});return alert(res.error.message)}
+var data=res.data;answered[q.id]={chosen:i,answer:data.answer,correct:data.correct,explanation:data.explanation};
+latest[q.id]={correct:data.correct,created_at:new Date().toISOString()};if(!history[q.id])history[q.id]={total:0,wrong:0};history[q.id].total++;if(!data.correct)history[q.id].wrong++;render()};
+card.append(b)});
+if(result){var fb=mk("div",null,"feedback");fb.append(mk("strong",result.correct?"Correct!":"Not quite — correct answer: "+ "ABCD"[result.answer]));if(result.explanation){var explanation=mk("div");renderRich(explanation,result.explanation);fb.append(explanation)}var again=mk("button","Try again","btn alt sm");again.style.marginTop="10px";again.onclick=function(){delete answered[q.id];render()};fb.append(again);card.append(fb)}
+else if(saved){card.append(mk("p",saved.correct?"Last attempt: correct":"Last attempt: incorrect","muted"))}
+root.append(card)})}
+async function init(){
+me=await need(false);if(!me)return;initStudentNav("bank");
+var r=await sb.from("questions").select("id,body,choices,image_url,topic").is("exam_id",null).order("topic").order("id");
+if(r.error){$("count").textContent="Could not load the question bank: "+r.error.message;return}
+allQuestions=r.data||[];
+var topicNames=["Algebra","Advanced Math","Problem-Solving and Data Analysis","Geometry and Trigonometry"];
+var skillsByTopic={
+"Algebra":["Linear equations in one variable","Linear functions","Linear equations in two variables","Systems of two linear equations in two variables","Linear inequalities in one or two variables"],
+"Advanced Math":["Equivalent expressions","Nonlinear equations in one variable and systems of equations in two variables","Nonlinear functions"],
+"Problem-Solving and Data Analysis":["Ratios, rates, proportional relationships, and units","Percentages","One-variable data: Distributions and measures of center and spread","Two-variable data: Models and scatterplots","Probability and conditional probability","Inference from sample statistics and margin of error","Evaluating statistical claims: Observational studies and experiments"],
+"Geometry and Trigonometry":["Area and volume","Lines, angles, and triangles","Right triangles and trigonometry","Circles"]
+};
+function refreshFilters(){var d=$("domain"),old=d.value;d.textContent="";var all=mk("option","All domains");all.value="";d.append(all);var m=mk("option","Math");m.value="Math";d.append(m);if(old==="Math")d.value=old;refreshTopics()}
+function refreshTopics(){var t=$("topic"),old=t.value;t.textContent="";var all=mk("option","All topics");all.value="";t.append(all);topicNames.forEach(function(x){var o=mk("option",x);o.value=x;t.append(o)});if(topicNames.includes(old))t.value=old;refreshSkills()}
+function refreshSkills(){var s=$("skill"),old=s.value,topic=$("topic").value;s.textContent="";var all=mk("option","All skills");all.value="";s.append(all);(topic?skillsByTopic[topic]||[]:Object.keys(skillsByTopic).flatMap(function(k){return skillsByTopic[k]})).forEach(function(x){var o=mk("option",x);o.value=x;s.append(o)});if(Array.from(s.options).some(function(o){return o.value===old}))s.value=old}
+var logs=await sb.from("practice_log").select("question_id,correct,created_at").order("created_at",{ascending:false});
+if(!logs.error)(logs.data||[]).forEach(function(x){if(x.question_id){if(!history[x.question_id])history[x.question_id]={total:0,wrong:0};history[x.question_id].total++;if(!x.correct)history[x.question_id].wrong++;if(!latest[x.question_id])latest[x.question_id]=x}});
+refreshFilters();$("search").oninput=render;$("examType").onchange=function(){$("domain").value="";refreshFilters();render()};$("domain").onchange=function(){$("topic").value="";refreshTopics();render()};$("topic").onchange=function(){$("skill").value="";refreshSkills();render()};$("skill").onchange=render;$("status").onchange=render;render()}
+init();
+</script></body></html>,'
+<style>
+.hero{padding:24px;border-radius:16px;background:var(--ink);color:var(--bg);margin:18px 0}.hero p{color:inherit;opacity:.75;margin:6px 0 0}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.filters input,.filters select{width:100%;min-width:0}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.qbody{font:18px/1.7 Georgia,serif;white-space:pre-wrap;margin:14px 0}
+.choice{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:12px;margin:8px 0;font:16px/1.5 Georgia,serif;cursor:pointer}
+.choice:disabled{cursor:default;opacity:1}.choice.good{border-color:#16834a;background:#e9f8ef;color:#123}.choice.bad{border-color:#c33;background:#fff0ef;color:#511}
+.feedback{padding:12px;border-radius:10px;background:var(--bg);margin-top:12px}
+.pill{display:inline-block;padding:3px 9px;border-radius:99px;background:var(--grid);font-size:12px;font-weight:700;margin-right:6px}
+@media(max-width:520px){.filters{grid-template-columns:1fr}}
+</style></head><body><main class="wrap wide">
+<div class="top"><a class="logo" href="index.html">EST with <span>Zidan</span></a><a class="btn alt sm" href="account.html">Dashboard</a></div>
+<div class="hero"><h1>Question Bank</h1><p>Build your skills topic by topic. Practice, check explanations, and revisit questions you missed.</p></div>
+<div class="card"><div class="filters">
+<input id="search" placeholder="Search questions..." aria-label="Search questions">
+<select id="examType" aria-label="Choose exam"><option value="SAT">SAT</option><option value="EST 1">EST 1</option><option value="EST 2">EST 2</option><option value="ACT 2">ACT 2</option></select><select id="domain" aria-label="Filter by domain"><option value="">All domains</option><option value="Math">Math</option></select><select id="topic" aria-label="Filter by topic"><option value="">All topics</option></select><select id="skill" aria-label="Filter by skill"><option value="">All skills</option></select>
+<select id="status" aria-label="Filter by question status"><option value="all">All questions</option><option value="wrong">Questions I got wrong</option><option value="unanswered">Not attempted yet</option><option value="correct">Answered correctly</option><option value="repeated">Repeated mistakes (2+ wrong)</option></select>
+</div><p class="muted" id="count">Loading question bank…</p></div>
+<div id="questions"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="shared.js"></script>
+<script>
+var me,allQuestions=[],latest={},answered={},history={};
+function esc(s){return String(s||"")}
+function render(){
+var term=$("search").value.trim().toLowerCase(),examType=$("examType").value,domain=$("domain").value,topic=$("topic").value,skill=$("skill").value,status=$("status").value;
+var list=allQuestions.filter(function(q){var t=latest[q.id];var parts=(q.topic||"").split(" — "),category=/^(EST 1|EST 2|ACT 2)$/.test(parts[0])?parts.shift():"SAT",qDomain=parts[0]||"Uncategorised",qTopic=parts[1]||qDomain,qSkill=parts.slice(2).join(" — ");return category===examType&&(!domain||qDomain===domain)&&(!topic||qTopic===topic)&&(!skill||qSkill===skill)&&(!term||(q.body+" "+(q.topic||"")).toLowerCase().includes(term))&&(status==="all"||(status==="wrong"&&t&&t.correct===false)||(status==="correct"&&t&&t.correct===true)||(status==="unanswered"&&!t)||(status==="repeated"&&(history[q.id]||{}).wrong>=2))});
+$("count").textContent=list.length+" of "+allQuestions.length+" questions";
+var root=$("questions");root.textContent="";
+if(!list.length){root.append(mk("div","No questions match these filters. Try another topic or status.","empty"));return}
+list.forEach(function(q){var card=mk("section",null,"qcard"),parts=(q.topic||"").split(" — "),category=/^(EST 1|EST 2|ACT 2)$/.test(parts[0])?parts.shift():"SAT",domain=parts[0]||"Uncategorised",cleanTopic=parts[1]||domain,cleanSkill=parts.slice(2).join(" — ");card.append(mk("span",category+" practice","pill"),mk("span",domain,"pill"),mk("span",cleanTopic,"pill"));if(cleanSkill)card.append(mk("span",cleanSkill,"pill"));var stats=history[q.id]||{total:0,wrong:0};if(stats.total)card.append(mk("span",stats.total+" attempts · "+stats.wrong+" wrong","pill"));
+card.append(mk("div",q.body,"qbody"));
+if(q.image_url){var im=mk("img");im.src=q.image_url;im.alt="Question graph or diagram";im.style.cssText="display:block;max-width:100%;max-height:420px;object-fit:contain;margin:12px 0";card.append(im)}
+var result=answered[q.id],saved=latest[q.id],chosen=result?result.chosen:null;
+(q.choices||[]).forEach(function(choice,i){var b=mk("button",null,"choice");b.append(mk("b","ABCD"[i]),mk("span",choice));b.disabled=!!result;
+if(result&&i===result.answer)b.classList.add("good");if(result&&i===result.chosen&&!result.correct)b.classList.add("bad");
+b.onclick=async function(){card.querySelectorAll(".choice").forEach(function(x){x.disabled=true});
+var res=await sb.rpc("answer_bank_question",{p_question:q.id,p_chosen:i});
+if(res.error){card.querySelectorAll(".choice").forEach(function(x){x.disabled=false});return alert(res.error.message)}
+var data=res.data;answered[q.id]={chosen:i,answer:data.answer,correct:data.correct,explanation:data.explanation};
+latest[q.id]={correct:data.correct,created_at:new Date().toISOString()};if(!history[q.id])history[q.id]={total:0,wrong:0};history[q.id].total++;if(!data.correct)history[q.id].wrong++;render()};
+card.append(b)});
+if(result){var fb=mk("div",null,"feedback");fb.append(mk("strong",result.correct?"Correct!":"Not quite — correct answer: "+ "ABCD"[result.answer]));if(result.explanation)fb.append(mk("p",result.explanation));var again=mk("button","Try again","btn alt sm");again.style.marginTop="10px";again.onclick=function(){delete answered[q.id];render()};fb.append(again);card.append(fb)}
+else if(saved){card.append(mk("p",saved.correct?"Last attempt: correct":"Last attempt: incorrect","muted"))}
+root.append(card)})}
+async function init(){
+me=await need(false);if(!me)return;initStudentNav("bank");
+var r=await sb.from("questions").select("id,body,choices,image_url,topic").is("exam_id",null).order("topic").order("id");
+if(r.error){$("count").textContent="Could not load the question bank: "+r.error.message;return}
+allQuestions=r.data||[];
+var topicNames=["Algebra","Advanced Math","Problem-Solving and Data Analysis","Geometry and Trigonometry"];
+var skillsByTopic={
+"Algebra":["Linear equations in one variable","Linear functions","Linear equations in two variables","Systems of two linear equations in two variables","Linear inequalities in one or two variables"],
+"Advanced Math":["Equivalent expressions","Nonlinear equations in one variable and systems of equations in two variables","Nonlinear functions"],
+"Problem-Solving and Data Analysis":["Ratios, rates, proportional relationships, and units","Percentages","One-variable data: Distributions and measures of center and spread","Two-variable data: Models and scatterplots","Probability and conditional probability","Inference from sample statistics and margin of error","Evaluating statistical claims: Observational studies and experiments"],
+"Geometry and Trigonometry":["Area and volume","Lines, angles, and triangles","Right triangles and trigonometry","Circles"]
+};
+function refreshFilters(){var d=$("domain"),old=d.value;d.textContent="";var all=mk("option","All domains");all.value="";d.append(all);var m=mk("option","Math");m.value="Math";d.append(m);if(old==="Math")d.value=old;refreshTopics()}
+function refreshTopics(){var t=$("topic"),old=t.value;t.textContent="";var all=mk("option","All topics");all.value="";t.append(all);topicNames.forEach(function(x){var o=mk("option",x);o.value=x;t.append(o)});if(topicNames.includes(old))t.value=old;refreshSkills()}
+function refreshSkills(){var s=$("skill"),old=s.value,topic=$("topic").value;s.textContent="";var all=mk("option","All skills");all.value="";s.append(all);(topic?skillsByTopic[topic]||[]:Object.keys(skillsByTopic).flatMap(function(k){return skillsByTopic[k]})).forEach(function(x){var o=mk("option",x);o.value=x;s.append(o)});if(Array.from(s.options).some(function(o){return o.value===old}))s.value=old}
+var logs=await sb.from("practice_log").select("question_id,correct,created_at").order("created_at",{ascending:false});
+if(!logs.error)(logs.data||[]).forEach(function(x){if(x.question_id){if(!history[x.question_id])history[x.question_id]={total:0,wrong:0};history[x.question_id].total++;if(!x.correct)history[x.question_id].wrong++;if(!latest[x.question_id])latest[x.question_id]=x}});
+refreshFilters();$("search").oninput=render;$("examType").onchange=function(){$("domain").value="";refreshFilters();render()};$("domain").onchange=function(){$("topic").value="";refreshTopics();render()};$("topic").onchange=function(){$("skill").value="";refreshSkills();render()};$("skill").onchange=render;$("status").onchange=render;render()}
+init();
+</script></body></html>],['\\\\(','\\\\)']],displayMath:[['$','$'],['\\\\[','\\\\]']],processEscapes:true},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script><script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 <style>
 .hero{padding:24px;border-radius:16px;background:var(--ink);color:var(--bg);margin:18px 0}.hero p{color:inherit;opacity:.75;margin:6px 0 0}
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.filters input,.filters select{width:100%;min-width:0}
