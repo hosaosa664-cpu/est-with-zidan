@@ -100,7 +100,7 @@ function shell(){A.textContent="";
 var top=mk("div",null,"bar"),xb=mk("button","Exit","btn alt sm"),tw=mk("div"),tm=mk("div",fmt(left)),hb=mk("button","Hide","btn alt sm");
 xb.onclick=function(){if(confirm("Exit this exam? Your answers will be lost.")){clearInterval(tk);location.href="exam.html"}};
 tm.id="tm";hb.onclick=function(){tm.hidden=!tm.hidden;hb.textContent=tm.hidden?"Show":"Hide"};
-tw.style.textAlign="right";tw.append(tm,hb);top.append(xb,tw);A.append(top);
+tw.style.textAlign="right";tw.append(tm,hb);top.append(xb,tw);if(!sat){var estRef=mk("button","Reference sheet","btn alt sm");estRef.onclick=function(){$("ref").showModal()};top.append(estRef)}A.append(top);
 if(sat){var t=mk("div",null,"tools"),rb=mk("button","Reference","btn alt sm"),cb=mk("button","Calculator","btn alt sm"),ib=mk("button","Highlight text","btn alt sm"),clear=mk("button","Clear highlights","btn alt sm");
 rb.onclick=function(){$("ref").showModal()};
 cb.onclick=function(){var c=$("calc");c.hidden=!c.hidden;var f=c.querySelector("iframe");if(!f.getAttribute("src"))f.src="https://www.desmos.com/calculator"};
