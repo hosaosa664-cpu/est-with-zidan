@@ -27,7 +27,9 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script><script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script><script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script><script src="shared.js"></script>
 <script>
-var me,allQuestions=[],latest={},answered={},history={},currentPage=1;\nvar PAGE_SIZE=20;\nfunction resetAndRender(){currentPage=1;render()}
+var me,allQuestions=[],latest={},answered={},history={},currentPage=1;
+var PAGE_SIZE=20;
+function resetAndRender(){currentPage=1;render()}
 async function fetchAllRows(buildQuery){var rows=[],from=0;while(true){var r=await buildQuery().range(from,from+999);if(r.error)return{data:null,error:r.error};var page=r.data||[];rows=rows.concat(page);if(page.length<1000)break;from+=1000}return{data:rows,error:null}}
 
 function renderRich(el,value){var html=String(value==null?"":value);html=html.replace(/(?:\s*<br\s*\/?>(?:\s|&nbsp;)*){2,}/gi,"<br>").replace(/<p(?:\s[^>]*)?>\s*(?:<br\s*\/?>(?:\s|&nbsp;)*)*<\/p>/gi,"").replace(/<div(?:\s[^>]*)?>\s*(?:<br\s*\/?>(?:\s|&nbsp;)*)*<\/div>/gi,"");el.innerHTML=window.DOMPurify?DOMPurify.sanitize(html):html;if(window.convertSlashFractions)convertSlashFractions(el);if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})}
@@ -35,9 +37,10 @@ function render(){
 var term=$("search").value.trim().toLowerCase(),examType=$("examType").value,domain=$("domain").value,topic=$("topic").value,skill=$("skill").value,status=$("status").value;
 var list=allQuestions.filter(function(q){var t=latest[q.id];var parts=(q.topic||"").split(" — "),category=/^(EST 1|EST 2|ACT 2)$/.test(parts[0])?parts.shift():"SAT",qDomain=parts[0]||"Uncategorised",qTopic=parts[1]||qDomain,qSkill=parts.slice(2).join(" — ");return category===examType&&(!domain||qDomain===domain)&&(!topic||qTopic===topic)&&(!skill||qSkill===skill)&&(!term||(q.body+" "+(q.topic||"")).toLowerCase().includes(term))&&(status==="all"||(status==="wrong"&&t&&t.correct===false)||(status==="correct"&&t&&t.correct===true)||(status==="unanswered"&&!t)||(status==="repeated"&&(history[q.id]||{}).wrong>=2))});
 $("count").textContent=list.length+" of "+allQuestions.length+" questions";
-var root=$("questions");root.textContent="";
+var root=$("questions"),pager=$("bankPager");root.textContent="";pager.textContent="";
 if(!list.length){root.append(mk("div","No questions match these filters. Try another topic or status.","empty"));return}
-list.forEach(function(q){var card=mk("section",null,"qcard"),parts=(q.topic||"").split(" — "),category=/^(EST 1|EST 2|ACT 2)$/.test(parts[0])?parts.shift():"SAT",domain=parts[0]||"Uncategorised",cleanTopic=parts[1]||domain,cleanSkill=parts.slice(2).join(" — ");card.append(mk("span",category+" practice","pill"),mk("span",domain,"pill"),mk("span",cleanTopic,"pill"));if(cleanSkill)card.append(mk("span",cleanSkill,"pill"));var stats=history[q.id]||{total:0,wrong:0};if(stats.total)card.append(mk("span",stats.total+" attempts · "+stats.wrong+" wrong","pill"));
+var totalPages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));currentPage=Math.min(Math.max(1,currentPage),totalPages);var visible=list.slice((currentPage-1)*PAGE_SIZE,currentPage*PAGE_SIZE);
+visible.forEach(function(q){var card=mk("section",null,"qcard"),parts=(q.topic||"").split(" — "),category=/^(EST 1|EST 2|ACT 2)$/.test(parts[0])?parts.shift():"SAT",domain=parts[0]||"Uncategorised",cleanTopic=parts[1]||domain,cleanSkill=parts.slice(2).join(" — ");card.append(mk("span",category+" practice","pill"),mk("span",domain,"pill"),mk("span",cleanTopic,"pill"));if(cleanSkill)card.append(mk("span",cleanSkill,"pill"));var stats=history[q.id]||{total:0,wrong:0};if(stats.total)card.append(mk("span",stats.total+" attempts · "+stats.wrong+" wrong","pill"));
 var bodyEl=mk("div",null,"qbody");renderRich(bodyEl,q.body);card.append(bodyEl);
 if(q.image_url){var im=mk("img");im.src=q.image_url;im.alt="Question graph or diagram";im.style.cssText="display:block;max-width:100%;max-height:420px;object-fit:contain;margin:12px 0";card.append(im)}
 var result=answered[q.id],saved=latest[q.id],chosen=result?result.chosen:null;
@@ -51,7 +54,9 @@ latest[q.id]={correct:data.correct,created_at:new Date().toISOString()};if(!hist
 card.append(b)});
 if(result){var fb=mk("div",null,"feedback");fb.append(mk("strong",result.correct?"Correct!":"Not quite — correct answer: "+ "ABCD"[result.answer]));if(result.explanation){var explanation=mk("div");renderRich(explanation,result.explanation);fb.append(explanation)}var again=mk("button","Try again","btn alt sm");again.style.marginTop="10px";again.onclick=function(){delete answered[q.id];render()};fb.append(again);card.append(fb)}
 else if(saved){card.append(mk("p",saved.correct?"Last attempt: correct":"Last attempt: incorrect","muted"))}
-root.append(card)});\nif(totalPages>1){var prev=mk("button","Previous","btn alt sm");prev.disabled=currentPage===1;prev.onclick=function(){currentPage--;render();window.scrollTo({top:0,behavior:"smooth"})};var label=mk("span","Page "+currentPage+" of "+totalPages,"muted");var next=mk("button","Next","btn alt sm");next.disabled=currentPage===totalPages;next.onclick=function(){currentPage++;render();window.scrollTo({top:0,behavior:"smooth"})};pager.append(prev,label,next)}\n}
+root.append(card)});
+if(totalPages>1){var prev=mk("button","Previous","btn alt sm");prev.disabled=currentPage===1;prev.onclick=function(){currentPage--;render();window.scrollTo({top:0,behavior:"smooth"})};var label=mk("span","Page "+currentPage+" of "+totalPages,"muted");var next=mk("button","Next","btn alt sm");next.disabled=currentPage===totalPages;next.onclick=function(){currentPage++;render();window.scrollTo({top:0,behavior:"smooth"})};pager.append(prev,label,next)}
+}
 async function init(){
 me=await need(false);if(!me)return;initStudentNav("bank");
 var r=await fetchAllRows(function(){return sb.from("questions").select("id,body,choices,image_url,topic").is("exam_id",null).order("topic").order("id")});
