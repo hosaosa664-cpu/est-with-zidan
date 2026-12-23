@@ -31,6 +31,13 @@ dialog::backdrop{background:rgba(5,10,25,.6)}
 
 .review-question{margin:14px 0;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}.review-question .q{margin:12px 0}.review-question table{width:100%;border-collapse:collapse;margin:14px 0;font:500 15px/1.45 "DM Sans",sans-serif}.review-question th,.review-question td{border:1px solid var(--line);padding:9px 11px;text-align:center}.review-question th{background:var(--hi);font-weight:700}.review-question .review-status{font-weight:700;margin:12px 0 6px}.review-question .answer-line{padding:10px 12px;border-radius:9px;background:var(--bg);margin:7px 0}.review-question .explanation{border-left:3px solid var(--blue);background:var(--bg);padding:13px 15px;border-radius:0 9px 9px 0;margin-top:12px}.review-question .explanation strong{display:block;margin-bottom:5px}.review-question .review-status.correct{color:#26804a}.review-question .review-status.incorrect{color:#b44b46}.review-question .review-status.unanswered{color:var(--muted)}
 .exam-categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0}.exam-category{display:flex;flex-direction:column;gap:7px;text-decoration:none;color:var(--ink);min-height:165px}.exam-category .exam-icon{font-size:28px}.exam-category h3{margin:0}.exam-category p{margin:0;color:var(--muted);font-size:14px}.exam-category strong{margin-top:auto;color:var(--blue);font-size:13px}.exam-category.active{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 15%,transparent)}.exam-list-card{margin:12px 0}.exam-list-card .tag{display:inline-block;background:var(--hi);color:var(--ink);padding:4px 9px;border-radius:99px;font-size:11px;font-weight:800;margin-bottom:8px}.exam-empty{margin-top:12px;padding:26px;border-style:dashed;color:var(--muted)}@media(max-width:760px){.exam-categories{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:380px){.exam-categories{grid-template-columns:1fr}}
+
+/* ACT 2 delivery interface: fixed neutral palette and proportions modelled on the supplied ACT screenshots. */
+.act-frame{--act-paper:#fff;--act-ink:#111;position:fixed;inset:0;z-index:20;background:var(--act-paper);color:var(--act-ink);font:16px Arial,Helvetica,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.act-header{height:52px;flex:none;background:#333;color:#eee;display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:12px}
+.act-brand{font-size:16px;font-weight:400}.act-head-right{display:flex;align-items:center;gap:22px;text-align:center}.act-subject{font-size:14px}.act-timer{font-size:16px;min-width:62px;font-variant-numeric:tabular-nums}
+.act-body{display:flex;flex:1;min-height:0}.act-sidebar{width:260px;flex:none;border-right:1px solid #ddd;background:#fff;overflow-y:auto;padding:12px 13px 18px;color:#444}.act-status{border:1px solid #bbb;margin-bottom:12px}.act-status-title{background:#333;color:#fff;padding:12px 10px;font-weight:600}.act-counts{padding:4px 10px}.act-count-row{padding:7px 0;border-bottom:1px solid #ddd;font-size:14px}.act-count-row:last-child{border:0}.act-filters{display:flex;margin:10px 0 12px}.act-filter{height:38px;flex:1;border:1px solid #aaa;background:#333;color:white;font-size:14px}.act-filter:first-child{background:#ddd;color:#222}.act-section-label{border-bottom:2px solid #bbb;padding:8px 4px;font-size:14px}.act-question-list{display:flex;flex-direction:column}.act-item{border:0;background:white;text-align:left;color:#444;padding:9px 10px;font:14px Arial;cursor:pointer}.act-item.current{background:#d5d5d5}.act-item.answered{color:#333}.act-item.flagged:after{content:' ⚑';color:#333}.act-main{flex:1;min-width:0;overflow:auto;background:var(--act-paper);color:var(--act-ink);padding:34px 42px 40px}.act-question-content{max-width:100%;min-height:100%}.act-prompt{font:16px/1.45 Arial,Helvetica,sans-serif;white-space:normal;margin:0 0 28px;max-width:100%}.act-prompt p{margin:0 0 8px}.act-choices{display:flex;flex-direction:column;align-items:flex-start;gap:8px}.act-choice-row{display:flex;align-items:center;gap:13px;min-height:46px;cursor:pointer;font:16px Arial}.act-choice-row.selected{font-weight:400}.act-radio{width:18px;height:18px;border:0;background:transparent;color:#555;padding:0;font-size:20px;cursor:pointer}.act-choice-letter{width:28px;color:var(--act-ink)}.act-choice-text{display:inline-block}.act-choice-row.eliminated .act-choice-text{text-decoration:line-through;color:#888}.act-choice-row.eliminated .act-choice-letter{text-decoration:line-through;color:#888}.act-footer{height:58px;flex:none;background:#333;color:#eee;display:flex;align-items:center;gap:0;padding:0 10px;position:relative}.act-foot-btn{height:100%;padding:0 13px;border:0;border-right:1px solid #555;background:transparent;color:#eee;font:14px Arial;white-space:nowrap;cursor:pointer}.act-foot-btn:disabled{opacity:.4}.act-foot-btn.active{background:#555}.act-footer-spacer{flex:1}.act-menu{position:absolute;z-index:5;bottom:58px;left:330px;display:flex;flex-direction:column;background:#eee;color:#222;border:1px solid #777;min-width:220px;box-shadow:0 2px 6px #0004}.act-menu-item{padding:10px 14px;text-align:left;border:0;border-bottom:1px solid #ccc;background:#eee;color:#222;font:14px Arial}.act-empty{padding:10px;color:#777;font-size:13px}.act-frame mark{background:#fff39a;color:#111}
+@media(max-width:760px){.act-sidebar{width:150px;padding:8px}.act-main{padding:20px 16px}.act-footer{overflow-x:auto}.act-foot-btn{padding:0 9px;font-size:12px}.act-brand{font-size:12px}.act-head-right{gap:8px}.act-prompt{font-size:15px}}
 </style></head>
 <body>
 <div class="wrap" id="app"><p class="muted">Loading…</p></div>
@@ -42,7 +49,7 @@ dialog::backdrop{background:rgba(5,10,25,.6)}
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
 <script src="shared.js"></script>
 <script>
-var ex,qs=[],mods=[],nm=1,mi=0,qi=0,ans={},flag={},cut={},highlighted={},sat=true,left=0,tk,hl=false,me,A=$("app");
+var ex,qs=[],mods=[],nm=1,mi=0,qi=0,ans={},flag={},cut={},highlighted={},sat=true,act=false,left=0,tk,hl=false,me,A=$("app");
 var REF=["Circle area: $A=\\pi r^2$","Circle circumference: $C=2\\pi r$","Rectangle area: $A=\\ell w$","Triangle area: $A=\\frac12 bh$","Pythagorean theorem: $c^2=a^2+b^2$","30°–60°–90° triangle sides: $x, x\\sqrt3, 2x$","45°–45°–90° triangle sides: $s, s, s\\sqrt2$","Rectangular prism: $V=\\ell wh$","Cylinder: $V=\\pi r^2h$","Sphere: $V=\\frac43\\pi r^3$","Cone: $V=\\frac13\\pi r^2h$","Pyramid: $V=\\frac13\\ell wh$","Full circle: $360^\\circ=2\\pi$ radians","Triangle angle sum: $A+B+C=180^\\circ"];
 function mm(el){if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})}
 
@@ -70,7 +77,7 @@ function fmt(s){s=Math.max(s,0);return Math.floor(s/60)+":"+("0"+s%60).slice(-2)
 function gate(h,p,b,fn){A.textContent="";var c=mk("div",null,"card");c.append(mk("h2",h),mk("p",p,"muted"));var x=mk("button",b,"btn");x.onclick=fn;c.append(x);A.append(c)}
 
 function examCategory(e){var s=(e.title+" "+(e.company||"")).toUpperCase().replace(/\s+/g," ");if(/EST\s*(?:1|I)(?!I)/.test(s))return "EST 1";if(/EST\s*(?:2|II)/.test(s))return "EST 2";if(/ACT\s*2/.test(s))return "ACT 2";if(/\bSAT\b/.test(s))return "SAT";return ""}
-function examCard(e){var c=mk("div",null,"card exam-list-card"),tag=mk("span",e.is_free?"FREE · OPEN TO EVERYONE":"COURSE EXAM","tag");c.append(tag,mk("h3",e.title),mk("p",(e.company||"")+" · "+e.minutes_per_module+" min per module"+(e.score_enabled?" · SAT score out of 800":""),"muted"));[["SAT style","sat",e.sat_style],["EST style","est",!e.sat_style]].forEach(function(o){var a=mk("a","Start: "+o[0],"btn sm"+(o[2]?"":" alt"));a.href="exam.html?id="+e.id+"&style="+o[1];a.style.marginRight="8px";c.append(a)});return c}
+function examCard(e){var c=mk("div",null,"card exam-list-card"),tag=mk("span",e.is_free?"FREE · OPEN TO EVERYONE":"COURSE EXAM","tag"),category=examCategory(e);c.append(tag,mk("h3",e.title),mk("p",(e.company||"")+" · "+e.minutes_per_module+" min per module"+(e.score_enabled?" · SAT score out of 800":""),"muted"));var style=category==="ACT 2"?"act":category==="SAT"?"sat":"est",label=category==="ACT 2"?"Start ACT 2 exam":category==="SAT"?"Start SAT exam":"Start EST exam";var a=mk("a",label,"btn sm");a.href="exam.html?id="+e.id+"&style="+style;c.append(a);return c}
 async function list(){
 var r;if(!me){var pub=await sb.rpc("get_public_exam_catalog");r=pub.data||[]}else{r=(await sb.from("exams").select("id,title,company,sat_style,minutes_per_module,score_enabled,is_free").eq("is_published",true).order("created_at")).data||[]}
 var categories=[{name:"EST 1",icon:"📘",desc:"EST 1 math practice and timed exams."},{name:"EST 2",icon:"📗",desc:"EST 2 math practice and timed exams."},{name:"ACT 2",icon:"📝",desc:"ACT 2 math practice and timed exams."},{name:"SAT",icon:"🎯",desc:"SAT Math practice and timed exams."}];
@@ -87,16 +94,16 @@ else{A.append(mk("p","Choose one of the four categories above to see available e
 async function start(id,s){
 if(!me){var pub=await sb.rpc("get_public_exam",{p_exam_id:id});if(pub.error||!pub.data){A.textContent="This exam is not available for public access.";return}ex=pub.data.exam;qs=pub.data.questions||[]}else{ex=(await sb.from("exams").select("*").eq("id",id).maybeSingle()).data;if(!ex){A.textContent="Exam not found.";return}qs=(await sb.from("questions").select("*").eq("exam_id",id).order("module").order("position")).data||[];}
 if(!qs.length){A.textContent="This exam has no questions yet.";return}
-sat=s?s==="sat":ex.sat_style;
+var category=examCategory(ex);act=category==="ACT 2";sat=category==="SAT";
 var g={};qs.forEach(function(q){(g[q.module]=g[q.module]||[]).push(q)});
-mods=Object.keys(g).sort(function(a,b){return a-b}).map(function(k){return g[k]});nm=mods.length;if(!sat)mods=[qs];
+mods=Object.keys(g).sort(function(a,b){return a-b}).map(function(k){return g[k]});nm=mods.length;if(!sat||act)mods=[qs];
 mi=0;modIntro()}
 
 function modIntro(){var n=mods[mi].length,m=ex.minutes_per_module*(sat?1:nm);
-gate(sat?"Module "+(mi+1)+" of "+mods.length:ex.title,n+" questions, "+m+" minutes. The timer starts when you press Start.","Start",function(){left=m*60;qi=0;tk=setInterval(tick,1000);shell()})}
+gate(act?"ACT 2 · Mathematics":sat?"Module "+(mi+1)+" of "+mods.length:ex.title,n+" questions, "+m+" minutes. The timer starts when you press Start.","Start",function(){left=m*60;qi=0;tk=setInterval(tick,1000);shell()})}
 function tick(){left--;var t=$("tm");if(t)t.textContent=fmt(left);if(left<=0)endMod()}
 
-function shell(){A.textContent="";
+function shell(){if(act){actShell();return}A.textContent="";
 var top=mk("div",null,"bar"),xb=mk("button","Exit","btn alt sm"),tw=mk("div"),tm=mk("div",fmt(left)),hb=mk("button","Hide","btn alt sm");
 xb.onclick=function(){if(confirm("Exit this exam? Your answers will be lost.")){clearInterval(tk);location.href="exam.html"}};
 tm.id="tm";hb.onclick=function(){tm.hidden=!tm.hidden;hb.textContent=tm.hidden?"Show":"Hide"};
@@ -114,19 +121,75 @@ pb.onclick=function(){if(qi>0){qi--;draw()}};nb.onclick=function(){if(qi<mods[mi
 else{var s=mk("button","Submit exam","btn");s.onclick=function(){if(confirm("Submit your answers now?"))endMod()};A.append(s)}
 draw()}
 
-function draw(){var L=mods[mi],b=$("qb");b.textContent="";
+function draw(){if(act){actDraw();return}var L=mods[mi],b=$("qb");b.textContent="";
 if(!sat){L.forEach(function(q,i){b.append(qblock(q,i+1))});mm(b);return}
 b.append(qblock(L[qi],qi+1));$("gb").textContent=(qi+1)+" of "+L.length+" ▾";$("nb").textContent=qi==L.length-1?"Review":"Next ›";mm(b);scrollTo(0,0)}
 
+function actShell(){
+ A.textContent="";
+ var frame=mk("div",null,"act-frame");
+ var header=mk("div",null,"act-header"),brand=mk("div","The ACT · "+(ex.title||"Math Practice")+" · Timed","act-brand"),right=mk("div",null,"act-head-right"),subject=mk("div","Mathematics","act-subject"),timer=mk("div",fmt(left),"act-timer");
+ timer.id="tm";right.append(subject,timer);header.append(brand,right);
+ var body=mk("div",null,"act-body"),side=mk("aside",null,"act-sidebar"),main=mk("main",null,"act-main");
+ var status=mk("div",null,"act-status"),stitle=mk("div","Test status","act-status-title"),counts=mk("div",null,"act-counts");
+ var answered=mk("div",null,"act-count-row"),unanswered=mk("div",null,"act-count-row"),flagged=mk("div",null,"act-count-row");
+ answered.id="act-answered";unanswered.id="act-unanswered";flagged.id="act-flagged";
+ counts.append(answered,unanswered,flagged);status.append(stitle,counts);
+ var filters=mk("div",null,"act-filters"),all=mk("button","All","act-filter active"),onlyOpen=mk("button","○","act-filter"),onlyFlag=mk("button","⚑","act-filter");
+ all.onclick=function(){actFilter="all";actDrawList()};onlyOpen.onclick=function(){actFilter="unanswered";actDrawList()};onlyFlag.onclick=function(){actFilter="flagged";actDrawList()};
+ filters.append(all,onlyOpen,onlyFlag);side.append(status,filters);
+ var label=mk("div","Mathematics","act-section-label"),list=mk("div",null,"act-question-list");list.id="act-question-list";side.append(label,list);
+ var content=mk("div",null,"act-question-content");content.id="act-question-content";main.append(content);
+ body.append(side,main);
+ var footer=mk("div",null,"act-footer"),hide=mk("button","‹ Hide Review","act-foot-btn"),flagBtn=mk("button","⚑ Flag for Review","act-foot-btn"),tools=mk("button","⚒ Tools ▾","act-foot-btn"),contrast=mk("button","◐ Contrast ▴","act-foot-btn"),highlight=mk("button","▰","act-foot-btn"),clear=mk("button","× Clear Highlights","act-foot-btn"),spacer=mk("span",null,"act-footer-spacer"),prev=mk("button","◀ Previous","act-foot-btn"),next=mk("button","Next ▶","act-foot-btn");prev.id="act-prev";next.id="act-next";
+ hide.onclick=function(){side.hidden=!side.hidden;hide.textContent=side.hidden?"☰ Show Review":"‹ Hide Review"};
+ flagBtn.id="act-flag-label";flagBtn.onclick=function(){var q=mods[0][qi];flag[q.id]=!flag[q.id];actDraw()};
+ tools.onclick=function(){var menu=$("act-tools-menu");if(menu)menu.remove();else{var m=mk("div",null,"act-menu");m.id="act-tools-menu";["Answer Eliminator","Answer Masking","Calculator","Line Reader","Masking"].forEach(function(t){var b=mk("button","□  "+t,"act-menu-item");b.onclick=function(){if(t==="Calculator"){var c=$("calc");c.hidden=!c.hidden;var f=c.querySelector("iframe");if(!f.getAttribute("src"))f.src="https://www.desmos.com/calculator"}else if(t==="Answer Eliminator")actEliminate=!actEliminate;else if(t==="Answer Masking")actMask=!actMask;else if(t==="Line Reader")actLine=!actLine;else actMask=!actMask; m.remove();actDraw()};m.append(b)});footer.append(m)}};
+ contrast.onclick=function(){var menu=$("act-contrast-menu");if(menu)menu.remove();else{var m=mk("div",null,"act-menu");m.id="act-contrast-menu";[["Black on white","#fff","#111"],["Black on cream","#fffde0","#111"],["Black on light blue","#c8e5ef","#111"],["Black on magenta","#df83df","#111"],["White on black","#000","#fff"],["Light yellow on royal blue","#1010c8","#fff"]].forEach(function(o){var b=mk("button","□  "+o[0],"act-menu-item");b.onclick=function(){frame.style.setProperty("--act-paper",o[1]);frame.style.setProperty("--act-ink",o[2]);m.remove()};m.append(b)});footer.append(m)}};
+ highlight.onclick=function(){hl=!hl;highlight.classList.toggle("active",hl)};
+ clear.onclick=function(){var q=mods[0][qi],el=$("act-question-content");if(el)el.querySelectorAll("mark").forEach(function(m){m.replaceWith(document.createTextNode(m.textContent))});if(el)el.normalize();highlighted[q.id]=el?el.innerHTML:""};
+ prev.onclick=function(){if(qi>0){qi--;actDraw()}};
+ next.onclick=function(){if(qi<mods[0].length-1){qi++;actDraw()}else if(confirm("You have reached the last question. Submit your exam?"))endMod()};
+ footer.append(hide,flagBtn,tools,contrast,highlight,clear,spacer,prev,next);
+ frame.append(header,body,footer);A.append(frame);actDraw();
+}
+var actFilter="all",actEliminate=false,actMask=false,actLine=false;
+function actDrawList(){
+ var list=$("act-question-list");if(!list)return;list.textContent="";
+ var L=mods[0],shown=0;
+ L.forEach(function(q,i){if(actFilter==="unanswered"&&ans[q.id]!=null)return;if(actFilter==="flagged"&&!flag[q.id])return;shown++;
+ var b=mk("button","◯  Item "+(i+1),"act-item"+(i===qi?" current":"")+(ans[q.id]!=null?" answered":"")+(flag[q.id]?" flagged":""));
+ b.onclick=function(){qi=i;actDraw()};list.append(b)});
+ if(!shown)list.append(mk("div","No questions","act-empty"));
+ var total=L.length,done=L.filter(function(q){return ans[q.id]!=null}).length,flags=L.filter(function(q){return !!flag[q.id]}).length;
+ $("act-answered").textContent="◉  Answered "+done+"/"+total;
+ $("act-unanswered").textContent="◯  Unanswered "+(total-done)+"/"+total;
+ $("act-flagged").textContent="⚑  Flagged "+flags+"/"+total;
+}
+function actDraw(){
+ var L=mods[0],q=L[qi],root=$("act-question-content");if(!root||!q)return;root.textContent="";
+ actDrawList();
+ var prompt=mk("div",null,"act-prompt");prompt.innerHTML=highlighted[q.id]||questionText(q);root.append(prompt);appendQuestionVisual(root,q);
+ var choices=mk("div",null,"act-choices");
+ (q.choices||[]).forEach(function(t,i){var row=mk("div",null,"act-choice-row"),radio=mk("button",ans[q.id]===i?"●":"○","act-radio"),letter=mk("span",(i<5?"ABCDE"[i]:String(i+1))+".","act-choice-letter"),text=mk("div",null,"act-choice-text");
+ renderActChoice(text,t);row.append(radio,letter,text);if(ans[q.id]===i)row.classList.add("selected");if(actEliminate&&cut[q.id+"_"+i])row.classList.add("eliminated");if(actMask)text.style.visibility="hidden";
+ radio.onclick=function(){ans[q.id]=i;actDraw()};row.onclick=function(e){if(e.target!==radio){ans[q.id]=i;actDraw()}};
+ if(cut[q.id+"_"+i])row.classList.add("eliminated");choices.append(row)});
+ root.append(choices);
+ var flagBtn=$("act-flag-label");if(flagBtn)flagBtn.textContent=flag[q.id]?"⚑ Flagged for Review":"⚑ Flag for Review";
+ $("act-question-count").textContent="Item "+(qi+1)+" of "+L.length;
+ $("act-prev").disabled=qi===0;$("act-next").textContent=qi===L.length-1?"Submit":"Next ▶";
+}
+function renderActChoice(el,value){el.innerHTML=String(value==null?"":value);mm(el)}
 function qblock(q,n){var d=mk("div");
-if(sat){var h=mk("div",null,"qh"),f=mk("button",null,"btn alt sm");h.append(mk("span",n,"qn"),f);
+if(sat||act){var h=mk("div",null,"qh"),f=mk("button",null,"btn alt sm");h.append(mk("span",n,"qn"),f);
 var fl=function(){f.textContent=flag[q.id]?"⚑ Flagged for review":"⚑ Flag for review"};fl();f.onclick=function(){flag[q.id]=!flag[q.id];fl()};d.append(h)}
 else d.append(mk("h3","Question "+n));
 var qtext=mk("div",null,"q");qtext.innerHTML=highlighted[q.id]||questionText(q);d.append(qtext);appendQuestionVisual(d,q);
-q.choices.forEach(function(t,i){var c=mk("div",null,"ch"),o=mk("button",null,"opt"),k=q.id+"_"+i;
-o.append(mk("span","ABCD"[i],"let"),mk("span",t));o.classList.toggle("sel",ans[q.id]===i);o.classList.toggle("cut",!!cut[k]);
+q.choices.forEach(function(t,i){var c=mk("div",null,"ch"),o=mk("button",null,"opt"),k=q.id+"_"+i,letters=act?"ABCDE":"ABCD";
+o.append(mk("span",letters[i],"let"),mk("span",t));o.classList.toggle("sel",ans[q.id]===i);o.classList.toggle("cut",!!cut[k]);
 o.onclick=function(){ans[q.id]=i;d.querySelectorAll(".opt").forEach(function(e,j){e.classList.toggle("sel",j===i)})};c.append(o);
-if(sat){var x=mk("button","ABCD"[i],"x");x.title="Cross out this choice";x.onclick=function(){cut[k]=!cut[k];o.classList.toggle("cut",!!cut[k])};c.append(x)}
+if(sat||act){var x=mk("button",(act?"ABCDE":"ABCD")[i],"x");x.title="Cross out this choice";x.onclick=function(){cut[k]=!cut[k];o.classList.toggle("cut",!!cut[k])};c.append(x)}
 d.append(c)});return d}
 
 function openNav(){var g=$("ng");g.textContent="";
