@@ -208,7 +208,7 @@ var r=await sb.rpc(me?"submit_attempt":"submit_public_exam",{p_exam:ex.id,p_answ
 if(r.error){A.textContent="";var e=mk("div",null,"card"),rb=mk("button","Try again","btn");rb.onclick=finish;e.append(mk("h2","Could not save your attempt"),mk("p",r.error.message,"muted"),rb);A.append(e);return}
 var s=r.data.score,T=r.data.total,K={};r.data.keys.forEach(function(k){K[k.id]=k});
 A.textContent="";var c=mk("div",null,"card"),a=mk("a","Back to exams","btn");a.href="exam.html";
-c.append(mk("h1",s+" / "+T),mk("p",Math.round(s/T*100)+"% correct on "+ex.title,"muted"));if(r.data.score_enabled&&r.data.scaled_score!=null){c.append(mk("div",r.data.scaled_score+" / 800","score-display"));c.append(mk("p","SAT-style practice score · 10-point intervals","muted"))}c.append(a);if(!me){var join=mk("a","Create an account to save your progress","btn alt");join.href="account.html?mode=register";join.style.marginLeft="8px";c.append(join)}A.append(c);
+c.append(mk("h1",s+" / "+T),mk("p",Math.round(s/T*100)+"% correct on "+ex.title,"muted"));if(r.data.scaled_score!=null){c.append(mk("div",r.data.scaled_score+" / 800","score-display"));c.append(mk("p","Scaled score · SAT-style 200–800 scale","muted"))}c.append(a);if(!me){var join=mk("a","Create an account to save your progress","btn alt");join.href="account.html?mode=register";join.style.marginLeft="8px";c.append(join)}A.append(c);
 qs.forEach(function(q,i){var d=mk("section",null,"review-question"),u=ans[q.id],k=K[q.id]||{},status=u===k.answer?"Correct":u==null?"Not answered":"Incorrect";
 d.append(mk("div",(i+1)+". "+status,"review-status "+(status==="Correct"?"correct":status==="Incorrect"?"incorrect":"unanswered")));
 var body=mk("div",null,"q");body.innerHTML=questionText(q);d.append(body);appendQuestionVisual(d,q);
