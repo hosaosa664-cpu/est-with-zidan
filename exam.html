@@ -51,7 +51,7 @@ dialog::backdrop{background:rgba(5,10,25,.6)}
 <script>
 var ex,qs=[],mods=[],nm=1,mi=0,qi=0,ans={},flag={},cut={},highlighted={},sat=true,act=false,left=0,tk,hl=false,me,A=$("app");
 var REF=["Circle area: $A=\\pi r^2$","Circle circumference: $C=2\\pi r$","Rectangle area: $A=\\ell w$","Triangle area: $A=\\frac12 bh$","Pythagorean theorem: $c^2=a^2+b^2$","30°–60°–90° triangle sides: $x, x\\sqrt3, 2x$","45°–45°–90° triangle sides: $s, s, s\\sqrt2$","Rectangular prism: $V=\\ell wh$","Cylinder: $V=\\pi r^2h$","Sphere: $V=\\frac43\\pi r^3$","Cone: $V=\\frac13\\pi r^2h$","Pyramid: $V=\\frac13\\ell wh$","Full circle: $360^\\circ=2\\pi$ radians","Triangle angle sum: $A+B+C=180^\\circ"];
-function mm(el){if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})}
+function mm(el){if(window.convertSlashFractions)convertSlashFractions(el);if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})}
 
 function questionVisual(pos){
 var S='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" style="display:block;width:100%;max-width:640px;height:auto;background:#fff;border:1px solid #dfe5e8;border-radius:12px;margin:12px auto 18px;font-family:Arial,sans-serif">',E='</svg>',o='';
