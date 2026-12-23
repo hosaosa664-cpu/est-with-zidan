@@ -251,13 +251,13 @@ if(sat||act){var x=mk("button",(act?"ABCDE":"ABCD")[i],"x");x.title="Cross out t
 d.append(c)});return d}
 
 function openNav(){var g=$("ng");g.textContent="";
- var title=mk("h3","Review your questions","sat-nav-title"),legend=mk("div",null,"sat-nav-legend");
- legend.append(mk("span","Answered","sat-legend-answered"),mk("span","Marked for review","sat-legend-flagged"),mk("span","Current","sat-legend-current"));
+ var title=mk("h3","Section 2, Module "+(mi+1)+": Math Questions","sat-nav-title"),legend=mk("div",null,"sat-nav-legend");
+ legend.append(mk("span","Current","sat-legend-current"),mk("span","Unanswered","sat-legend-unanswered"),mk("span","For Review","sat-legend-flagged"));
  g.append(title,legend);
  var grid=mk("div",null,"sat-nav-grid");
- mods[mi].forEach(function(q,i){var b=mk("button",String(i+1),"sat-nav-cell"+(ans[q.id]!=null?" answered":"")+(flag[q.id]?" flagged":"")+(i===qi?" current":""));b.onclick=function(){qi=i;$("nv").close();satDraw()};grid.append(b)});
+ mods[mi].forEach(function(q,i){var b=mk("button",String(i+1),"sat-nav-cell"+(ans[q.id]!=null?" answered":"")+(flag[q.id]?" flagged":"")+(i===qi?" current":""));b.setAttribute("aria-label","Question "+(i+1)+(ans[q.id]!=null?", answered":", unanswered")+(flag[q.id]?", marked for review":"")+(i===qi?", current":""));b.onclick=function(){qi=i;$("nv").close();satDraw()};grid.append(b)});
  g.append(grid);
- var bar=$("nv").querySelector(".bar");if(bar){var finish=bar.querySelector("#nf");if(finish)finish.textContent="Finish module";bar.style.justifyContent="flex-end"}
+ var bar=$("nv").querySelector(".bar");if(bar){var finish=bar.querySelector("#nf");if(finish)finish.textContent="Go to Review Page";bar.style.justifyContent="center"}
  $("nv").showModal()}
 
 function endMod(){clearInterval(tk);if($("nv").open)$("nv").close();$("calc").hidden=true;
@@ -285,6 +285,6 @@ A.addEventListener("mouseup",hlSel);A.addEventListener("touchend",function(){set
 (async function(){var ss=(await sb.auth.getSession()).data.session;me=ss?await need(false):null;if(ss&&!me)return;if(me)initStudentNav("exams");
 REF.forEach(function(t){$("rf").append(mk("p",t))});mm($("rf"));
 $("cx").onclick=function(){$("calc").hidden=true};$("nc").onclick=function(){$("nv").close()};
-$("nf").onclick=function(){if(confirm("Finish this module? You cannot come back to it."))endMod()};
+$("nf").onclick=function(){if(confirm("Go to the review page and finish this module? You cannot return to the questions afterward."))endMod()};
 var p=new URLSearchParams(location.search);p.get("id")?start(p.get("id"),p.get("style")):list()})();
 </script></body></html>
