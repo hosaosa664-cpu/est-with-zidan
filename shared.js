@@ -46,9 +46,10 @@ var re=/(\$?\(?[A-Za-z0-9]+(?:\s*[+\-]\s*[A-Za-z0-9]+)*\)?)[ \t]*\/[ \t]*(\(?[A-
 nodes.forEach(function(n){
 var value=n.nodeValue;
 if(!value||!value.includes("/"))return;
-var next=value.replace(re,function(_,num,den){
+var next=value.replace(re,function(match,num,den,offset,whole){
+var insideMath=whole.charAt(offset-1)==="$"&&whole.charAt(offset+match.length)==="$";
 if(num.charAt(0)==="$")num="\\text{\\$}"+num.slice(1);
-return "$\\frac{"+num+"}{"+den+"}$";
+return insideMath?"\\frac{"+num+"}{"+den+"}":"$\\frac{"+num+"}{"+den+"}$";
 });
 if(next!==value)n.nodeValue=next;
 });
