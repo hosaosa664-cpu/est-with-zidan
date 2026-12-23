@@ -323,3 +323,134 @@ body.sat-exam-active .sat-nav-cell.current{outline:2px solid #222!important;outl
  body.sat-exam-active .sat-footer-actions .sat-foot-btn{min-width:62px!important;padding:0 10px!important;font-size:13px!important}
  body.sat-exam-active .sat-nav-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 }
+
+
+/* Final SAT Bluebook fidelity pass — keep all rules scoped to SAT mode. */
+body.sat-exam-active .sat-section,
+body.sat-exam-active .sat-head-center,
+body.sat-exam-active .sat-head-tools{transform:translateY(10px)}
+body.sat-exam-active .sat-directions{transform:translateY(7px)}
+
+/* Bluebook's progress rail uses a repeating multicolour segment pattern. */
+body.sat-exam-active .sat-progress-strip{height:5px!important;gap:2px!important;align-items:center!important}
+body.sat-exam-active .sat-progress-segment{
+  height:4px!important;
+  background:#4a4a4a!important;
+  border:0!important;
+  border-radius:0!important;
+  transform:none!important;
+  outline:0!important;
+}
+body.sat-exam-active .sat-progress-segment:nth-child(5n+1){background:#e6d33d!important}
+body.sat-exam-active .sat-progress-segment:nth-child(7n+2){background:#3d9fc1!important}
+body.sat-exam-active .sat-progress-segment:nth-child(11n+4){background:#aeb2b4!important}
+body.sat-exam-active .sat-progress-segment.answered{background:#303030!important}
+body.sat-exam-active .sat-progress-segment.flagged{background:#d7b52b!important}
+body.sat-exam-active .sat-progress-segment.current{
+  height:7px!important;
+  background:#777!important;
+  outline:1px solid #222!important;
+  outline-offset:1px!important;
+}
+
+/* Directions: no extra title bar; match the plain white Bluebook instruction panel. */
+body.sat-exam-active .sat-directions-dialog{
+  box-sizing:border-box!important;
+  width:min(80vw,1016px)!important;
+  max-width:1016px!important;
+  height:64vh!important;
+  max-height:640px!important;
+  padding:30px 32px 20px!important;
+  overflow:auto!important;
+  border:0!important;
+  border-radius:0!important;
+  background:#fff!important;
+  color:#222!important;
+  font:18px/1.45 Georgia,"Times New Roman",serif!important;
+  box-shadow:0 5px 24px #0002!important;
+}
+body.sat-exam-active .sat-directions-dialog h2{display:none!important}
+body.sat-exam-active .sat-directions-dialog p{margin:12px 0!important}
+body.sat-exam-active .sat-directions-dialog ul{margin:8px 0 12px!important;padding-left:34px!important}
+body.sat-exam-active .sat-directions-dialog li{padding:2px 0!important}
+body.sat-exam-active .sat-directions-dialog button{
+  position:sticky!important;
+  bottom:0!important;
+  display:block!important;
+  margin:16px 0 0 auto!important;
+  min-width:96px!important;
+  padding:10px 24px!important;
+  border:1px solid #aa8a00!important;
+  border-radius:22px!important;
+  background:#f4c51b!important;
+  color:#171717!important;
+  font:600 14px Arial,Helvetica,sans-serif!important;
+}
+
+/* Reference sheet proportions and four-column formula layout. */
+body.sat-exam-active #ref{
+  box-sizing:border-box!important;
+  width:min(82vw,1020px)!important;
+  max-width:1020px!important;
+  height:70vh!important;
+  max-height:650px!important;
+  padding:0!important;
+  border:1px solid #777!important;
+  border-radius:0!important;
+  overflow:hidden!important;
+  background:#fff!important;
+  color:#222!important;
+}
+body.sat-exam-active #ref h3{
+  height:48px!important;
+  box-sizing:border-box!important;
+  padding:14px 18px!important;
+  margin:0!important;
+  background:#171917!important;
+  color:#fff!important;
+  font:600 18px Arial,Helvetica,sans-serif!important;
+}
+body.sat-exam-active #ref #rf{
+  box-sizing:border-box!important;
+  height:calc(100% - 104px)!important;
+  padding:20px 28px!important;
+  gap:14px 22px!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  overflow:auto!important;
+}
+body.sat-exam-active #ref #rf .sat-ref-item{
+  min-height:130px!important;
+  padding:8px 6px!important;
+  gap:5px!important;
+}
+body.sat-exam-active #ref #rf .sat-ref-item svg{height:66px!important;max-width:100px!important}
+body.sat-exam-active #ref>button{margin:8px auto!important;padding:9px 26px!important}
+
+/* The exam question column should stay centred and keep Bluebook's generous line length. */
+body.sat-exam-active .sat-workspace-inner{width:min(100%,680px)!important;max-width:680px!important}
+body.sat-exam-active .sat-question-area .q{font-size:19px!important;line-height:1.5!important}
+body.sat-exam-active .sat-question-area .ch{max-width:610px!important}
+body.sat-exam-active .sat-question-area .opt{min-height:42px!important}
+body.sat-exam-active .sat-question-area .x{flex:0 0 28px!important}
+
+/* Keep calculator as a floating Desmos window instead of stretching it to the whole page. */
+body.sat-exam-active #calc{
+  width:min(475px,44vw)!important;
+  height:70vh!important;
+  left:12%!important;
+  right:auto!important;
+  top:18%!important;
+  bottom:auto!important;
+  border:1px solid #777!important;
+  border-radius:0!important;
+  box-shadow:0 5px 20px #0003!important;
+}
+@media(max-width:700px){
+  body.sat-exam-active .sat-section,
+  body.sat-exam-active .sat-head-center,
+  body.sat-exam-active .sat-head-tools{transform:none!important}
+  body.sat-exam-active .sat-directions{transform:none!important}
+  body.sat-exam-active .sat-directions-dialog{width:94vw!important;height:72vh!important;padding:20px!important;font-size:16px!important}
+  body.sat-exam-active #ref{width:94vw!important;height:78vh!important}
+  body.sat-exam-active #ref #rf{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:12px!important}
+}
