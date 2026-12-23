@@ -95,3 +95,111 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
 #studentSide a{border-radius:10px}
 #studentSide a:hover,#studentSide a.active{background:var(--hi);color:var(--blue)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+/* SAT-only Bluebook question navigator grid. */
+body.sat-exam-active #nv{
+  width:min(760px,92vw)!important;
+  max-width:760px!important;
+  max-height:78vh!important;
+  padding:28px 30px 24px!important;
+  border:1px solid #b8b8b8!important;
+  border-radius:0!important;
+  background:#fff!important;
+  color:#222!important;
+  font-family:Arial,Helvetica,sans-serif!important;
+  box-shadow:0 8px 32px #0002!important;
+}
+body.sat-exam-active #ng{display:block!important}
+body.sat-exam-active .sat-nav-title{
+  font:600 20px Arial,Helvetica,sans-serif!important;
+  text-align:center!important;
+  padding:0 34px 16px!important;
+  margin:0 0 14px!important;
+  border-bottom:1px solid #ccc!important;
+}
+body.sat-exam-active .sat-nav-legend{
+  display:flex!important;
+  justify-content:center!important;
+  gap:26px!important;
+  flex-wrap:wrap!important;
+  margin:0 0 20px!important;
+  color:#333!important;
+  font:14px Arial,Helvetica,sans-serif!important;
+}
+body.sat-exam-active .sat-nav-legend span{display:flex!important;align-items:center!important;gap:7px!important}
+body.sat-exam-active .sat-nav-legend span:before{
+  width:17px!important;height:17px!important;
+  border:1px dashed #444!important;
+  background:#fff!important;
+}
+body.sat-exam-active .sat-legend-answered:before{border-style:solid!important;background:#f4f4f4!important}
+body.sat-exam-active .sat-legend-flagged:before{
+  border:0!important;background:#b52c45!important;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)!important;
+}
+body.sat-exam-active .sat-legend-current:before{
+  width:9px!important;height:9px!important;border:0!important;
+  border-radius:50%!important;background:#222!important;
+  outline:2px solid #222!important;outline-offset:2px!important;
+}
+body.sat-exam-active .sat-nav-grid{
+  display:grid!important;
+  grid-template-columns:repeat(10,minmax(0,1fr))!important;
+  gap:14px 10px!important;
+  justify-items:center!important;
+  padding:4px 0 12px!important;
+}
+body.sat-exam-active .sat-nav-cell{
+  position:relative!important;
+  width:38px!important;height:38px!important;
+  min-width:0!important;padding:0!important;
+  border:1px dashed #444!important;
+  border-radius:0!important;
+  background:#fff!important;color:#3157a6!important;
+  font:600 18px Arial,Helvetica,sans-serif!important;
+  cursor:pointer!important;
+}
+body.sat-exam-active .sat-nav-cell.answered{
+  border-style:solid!important;
+  background:#fff!important;color:#3157a6!important;
+}
+body.sat-exam-active .sat-nav-cell.flagged{box-shadow:none!important}
+body.sat-exam-active .sat-nav-cell.flagged:after{
+  content:""!important;
+  position:absolute!important;right:3px!important;top:2px!important;
+  width:8px!important;height:11px!important;
+  background:#b52c45!important;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)!important;
+}
+body.sat-exam-active .sat-nav-cell.current{
+  outline:2px solid #222!important;
+  outline-offset:2px!important;
+}
+body.sat-exam-active .sat-nav-cell.current:before{
+  content:""!important;
+  position:absolute!important;left:50%!important;top:-13px!important;
+  width:8px!important;height:8px!important;
+  transform:translateX(-50%)!important;
+  border-radius:50% 50% 50% 0!important;
+  background:#222!important;
+  rotate:-45deg!important;
+}
+body.sat-exam-active #nv .bar{
+  display:flex!important;justify-content:center!important;
+  gap:12px!important;margin-top:14px!important;
+}
+body.sat-exam-active #nv .bar .btn{
+  min-width:150px!important;
+  border:1px solid #3157a6!important;
+  border-radius:22px!important;
+  background:#fff!important;color:#3157a6!important;
+  font:600 14px Arial,Helvetica,sans-serif!important;
+  box-shadow:none!important;
+}
+@media(max-width:700px){
+  body.sat-exam-active #nv{padding:22px 14px 18px!important}
+  body.sat-exam-active .sat-nav-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:14px 7px!important}
+  body.sat-exam-active .sat-nav-legend{gap:12px!important;font-size:12px!important}
+  body.sat-exam-active .sat-nav-cell{width:36px!important;height:36px!important;font-size:16px!important}
+}
