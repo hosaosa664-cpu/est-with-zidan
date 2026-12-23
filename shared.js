@@ -36,3 +36,20 @@ menu.onclick=function(){var on=side.classList.toggle("open");menu.setAttribute("
 document.body.appendChild(side);document.body.appendChild(menu);document.body.classList.add("has-student-nav");
 document.addEventListener("click",function(e){if(window.innerWidth<=760&&side.classList.contains("open")&&!side.contains(e.target)&&e.target!==menu){side.classList.remove("open");menu.setAttribute("aria-expanded","false")}});
 }
+
+
+function convertSlashFractions(root){
+if(!root||!document.createTreeWalker)return;
+var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[],node;
+while((node=walker.nextNode()))nodes.push(node);
+var re=/(\$?\(?[A-Za-z0-9]+(?:\s*[+\-]\s*[A-Za-z0-9]+)*\)?)[ \t]*\/[ \t]*(\(?[A-Za-z0-9]+(?:\s*[+\-]\s*[A-Za-z0-9]+)*\)?)/g;
+nodes.forEach(function(n){
+var value=n.nodeValue;
+if(!value||!value.includes("/"))return;
+var next=value.replace(re,function(_,num,den){
+if(num.charAt(0)==="$")num="\\text{\\$}"+num.slice(1);
+return "$\\frac{"+num+"}{"+den+"}$";
+});
+if(next!==value)n.nodeValue=next;
+});
+}
