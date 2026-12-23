@@ -333,26 +333,25 @@ body.sat-exam-active .sat-directions{transform:translateY(7px)}
 
 /* Bluebook's progress rail uses a repeating multicolour segment pattern. */
 body.sat-exam-active .sat-progress-strip{height:5px!important;gap:2px!important;align-items:center!important}
-body.sat-exam-active .sat-progress-segment{
+/* Target the real progress-strip children: satShell creates <i> elements. */
+body.sat-exam-active .sat-progress-strip i{
   height:4px!important;
+  flex:1 1 0!important;
   background:#4a4a4a!important;
   border:0!important;
   border-radius:0!important;
-  transform:none!important;
   outline:0!important;
+  transform:none!important;
 }
-body.sat-exam-active .sat-progress-segment:nth-child(5n+1){background:#e6d33d!important}
-body.sat-exam-active .sat-progress-segment:nth-child(7n+2){background:#3d9fc1!important}
-body.sat-exam-active .sat-progress-segment:nth-child(11n+4){background:#aeb2b4!important}
-body.sat-exam-active .sat-progress-segment.answered{background:#303030!important}
-body.sat-exam-active .sat-progress-segment.flagged{background:#d7b52b!important}
-body.sat-exam-active .sat-progress-segment.current{
+body.sat-exam-active .sat-progress-strip i:nth-child(5n+1){background:#e6d33d!important}
+body.sat-exam-active .sat-progress-strip i:nth-child(7n+2){background:#3d9fc1!important}
+body.sat-exam-active .sat-progress-strip i:nth-child(11n+4){background:#aeb2b4!important}
+body.sat-exam-active .sat-progress-strip i.current{
   height:7px!important;
   background:#777!important;
   outline:1px solid #222!important;
   outline-offset:1px!important;
 }
-
 /* Directions: no extra title bar; match the plain white Bluebook instruction panel. */
 body.sat-exam-active .sat-directions-dialog{
   box-sizing:border-box!important;
