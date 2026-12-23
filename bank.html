@@ -27,6 +27,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script><script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script><script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script><script src="shared.js"></script>
 <script>
 var me,allQuestions=[],latest={},answered={},history={};
+async function fetchAllRows(buildQuery){var rows=[],from=0;while(true){var r=await buildQuery().range(from,from+999);if(r.error)return{data:null,error:r.error};var page=r.data||[];rows=rows.concat(page);if(page.length<1000)break;from+=1000}return{data:rows,error:null}}
+
 function renderRich(el,value){var html=String(value==null?"":value);html=html.replace(/(?:\s*<br\s*\/?>(?:\s|&nbsp;)*){2,}/gi,"<br>").replace(/<p(?:\s[^>]*)?>\s*(?:<br\s*\/?>(?:\s|&nbsp;)*)*<\/p>/gi,"").replace(/<div(?:\s[^>]*)?>\s*(?:<br\s*\/?>(?:\s|&nbsp;)*)*<\/div>/gi,"");el.innerHTML=window.DOMPurify?DOMPurify.sanitize(html):html;if(window.convertSlashFractions)convertSlashFractions(el);if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})}
 function render(){
 var term=$("search").value.trim().toLowerCase(),examType=$("examType").value,domain=$("domain").value,topic=$("topic").value,skill=$("skill").value,status=$("status").value;
@@ -51,7 +53,7 @@ else if(saved){card.append(mk("p",saved.correct?"Last attempt: correct":"Last at
 root.append(card)})}
 async function init(){
 me=await need(false);if(!me)return;initStudentNav("bank");
-var r=await sb.from("questions").select("id,body,choices,image_url,topic").is("exam_id",null).order("topic").order("id");
+var r=await fetchAllRows(function(){return sb.from("questions").select("id,body,choices,image_url,topic").is("exam_id",null).order("topic").order("id")});
 if(r.error){$("count").textContent="Could not load the question bank: "+r.error.message;return}
 allQuestions=r.data||[];
 var topicNames=["Algebra","Advanced Math","Problem-Solving and Data Analysis","Geometry and Trigonometry"];
@@ -64,7 +66,7 @@ var skillsByTopic={
 function refreshFilters(){var d=$("domain"),old=d.value;d.textContent="";var all=mk("option","All domains");all.value="";d.append(all);var m=mk("option","Math");m.value="Math";d.append(m);if(old==="Math")d.value=old;refreshTopics()}
 function refreshTopics(){var t=$("topic"),old=t.value;t.textContent="";var all=mk("option","All topics");all.value="";t.append(all);topicNames.forEach(function(x){var o=mk("option",x);o.value=x;t.append(o)});if(topicNames.includes(old))t.value=old;refreshSkills()}
 function refreshSkills(){var s=$("skill"),old=s.value,topic=$("topic").value;s.textContent="";var all=mk("option","All skills");all.value="";s.append(all);(topic?skillsByTopic[topic]||[]:Object.keys(skillsByTopic).flatMap(function(k){return skillsByTopic[k]})).forEach(function(x){var o=mk("option",x);o.value=x;s.append(o)});if(Array.from(s.options).some(function(o){return o.value===old}))s.value=old}
-var logs=await sb.from("practice_log").select("question_id,correct,created_at").order("created_at",{ascending:false});
+var logs=await fetchAllRows(function(){return sb.from("practice_log").select("question_id,correct,created_at").order("created_at",{ascending:false}).order("id",{ascending:false})});
 if(!logs.error)(logs.data||[]).forEach(function(x){if(x.question_id){if(!history[x.question_id])history[x.question_id]={total:0,wrong:0};history[x.question_id].total++;if(!x.correct)history[x.question_id].wrong++;if(!latest[x.question_id])latest[x.question_id]=x}});
 refreshFilters();$("search").oninput=render;$("examType").onchange=function(){$("domain").value="";refreshFilters();render()};$("domain").onchange=function(){$("topic").value="";refreshTopics();render()};$("topic").onchange=function(){$("skill").value="";refreshSkills();render()};$("skill").onchange=render;$("status").onchange=render;render()}
 init();
