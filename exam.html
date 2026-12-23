@@ -191,7 +191,7 @@ function actDraw(){
 }
 function renderActChoice(el,value){el.textContent=String(value==null?"":value);mm(el)}
 function qblock(q,n){var d=mk("div");
-if(sat||act){var h=mk("div",null,"qh"),f=mk("button",null,"btn alt sm");h.append(mk("span",n,"qn"),f);
+if(!sat&&!act){d.append(mk("h3","Question "+n))}else if(act){var h=mk("div",null,"qh"),f=mk("button",null,"btn alt sm");h.append(mk("span",n,"qn"),f);
 var fl=function(){f.textContent=flag[q.id]?"⚑ Flagged for review":"⚑ Flag for review"};fl();f.onclick=function(){flag[q.id]=!flag[q.id];fl()};d.append(h)}
 else d.append(mk("h3","Question "+n));
 var qtext=mk("div",null,"q");qtext.innerHTML=highlighted[q.id]||questionText(q);d.append(qtext);appendQuestionVisual(d,q);
