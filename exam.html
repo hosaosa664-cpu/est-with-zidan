@@ -127,6 +127,10 @@ b.append(qblock(L[qi],qi+1));$("gb").textContent=(qi+1)+" of "+L.length+" ▾";$
 
 function actShell(){
  document.body.classList.add("act-exam-active");
+ /* ACT delivery is a standalone screen: remove the shared site navigation, not merely cover it. */
+ var siteSide=document.getElementById("studentSide");if(siteSide)siteSide.remove();
+ var siteMenu=document.getElementById("studentMenu");if(siteMenu)siteMenu.remove();
+ document.body.classList.remove("has-student-nav");document.body.style.paddingLeft="0";document.body.style.paddingTop="0";
  A.textContent="";
  var frame=mk("div",null,"act-frame");
  var header=mk("div",null,"act-header"),brand=mk("div","The ACT · "+(ex.title||"Math Practice")+" · Timed","act-brand"),right=mk("div",null,"act-head-right"),subject=mk("div","Mathematics","act-subject"),timer=mk("div",fmt(left),"act-timer");
