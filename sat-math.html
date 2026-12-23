@@ -37,7 +37,7 @@
  var rows=[];
  if(me){var r=await sb.from("exams").select("id,title,company,minutes_per_module,is_published,is_free").eq("is_published",true).order("created_at");rows=r.data||[]}
  else{var pub=await sb.rpc("get_public_exam_catalog");rows=pub.data||[]}
- rows=rows.filter(function(e){return /\bSAT\b/i.test((e.title||"")+" "+(e.company||"")) && /math/i.test((e.title||"")+" "+(e.company||""))});
+ rows=rows.filter(function(e){return /\bSAT\b/i.test((e.title||"")+" "+(e.company||""))});
  var root=$("tests");root.textContent="";
  if(!rows.length){
   $("test-area").textContent="No SAT Math tests are published yet. The SAT Math area is set up, but it needs SAT Math questions and test records before a timed test can be started. Existing EST 1 and ACT 2 tests have not been changed.";
