@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SAT Math | EST with Zidan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.sat-wrap{max-width:1040px}.sat-hero{padding:clamp(24px,5vw,48px);border:1px solid var(--line);border-radius:16px;background:var(--surface);margin:18px 0 24px}.sat-kicker{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}.sat-hero h1{font-size:clamp(34px,6vw,54px);margin:10px 0}.sat-hero p{max-width:650px;color:var(--muted);margin:0}.sat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.sat-card{padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.sat-card h2{font-size:21px;margin:0 0 8px}.sat-card p{color:var(--muted);font-size:14px;min-height:46px}.sat-card .btn{margin-top:10px}.sat-status{padding:14px 16px;border:1px solid var(--line);border-radius:10px;margin:18px 0;color:var(--muted);font-size:14px}.sat-tests{display:grid;gap:10px;margin-top:14px}.sat-test{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.sat-test p{margin:3px 0 0;color:var(--muted);font-size:13px}.sat-empty{padding:22px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);margin-top:14px}@media(max-width:650px){.sat-grid{grid-template-columns:1fr}.sat-card p{min-height:0}.sat-test{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<main class="wrap sat-wrap" id="app">
+<div class="top"><a class="logo" href="index.html">EST with <span>Zidan</span></a><a class="btn alt sm" href="exam.html">All exams</a></div>
+<section class="sat-hero">
+<div class="sat-kicker">EST with Zidan · SAT preparation</div>
+<h1>SAT Math</h1>
+<p>A dedicated Math-only SAT practice area. No Reading and Writing section. Timed tests use two modules, with a separate practice route for topic-by-topic work.</p>
+</section>
+<div class="sat-grid">
+<section class="sat-card"><h2>Full SAT Math test</h2><p>Two timed modules, question navigator, flag-for-review, calculator, reference sheet, and a Math score from 200–800.</p><a class="btn" href="#tests">View SAT Math tests</a></section>
+<section class="sat-card"><h2>Math practice</h2><p>Practise questions by topic and skill, check explanations, and review previous answers without a timed module.</p><a class="btn alt" href="bank.html">Open question bank</a></section>
+</div>
+<div id="test-area" class="sat-status">Loading published SAT Math tests…</div>
+<div id="tests" class="sat-tests"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="shared.js"></script>
+<script>
+(async function(){
+ var app=$("app"),me=null;
+ var session=(await sb.auth.getSession()).data.session;
+ if(session){me=await need(false);if(!me)return;initStudentNav("exams")}
+ var rows=[];
+ if(me){var r=await sb.from("exams").select("id,title,company,minutes_per_module,is_published,is_free").eq("is_published",true).order("created_at");rows=r.data||[]}
+ else{var pub=await sb.rpc("get_public_exam_catalog");rows=pub.data||[]}
+ rows=rows.filter(function(e){return /\\bSAT\\b/i.test((e.title||"")+" "+(e.company||"")) && /math/i.test((e.title||"")+" "+(e.company||""))});
+ var root=$("tests");root.textContent="";
+ if(!rows.length){
+  $("test-area").textContent="No SAT Math tests are published yet. The SAT Math area is set up, but it needs SAT Math questions and test records before a timed test can be started. Existing EST 1 and ACT 2 tests have not been changed.";
+  var empty=document.createElement("div");empty.className="sat-empty";empty.textContent="When SAT Math tests are added, they will appear here. Each test can use the existing SAT-style two-module exam runner.";root.append(empty);return;
+ }
+ $("test-area").textContent=rows.length+" published SAT Math test"+(rows.length===1?"":"s");
+ rows.forEach(function(e){var card=document.createElement("article");card.className="sat-test";var info=document.createElement("div"),title=document.createElement("strong"),meta=document.createElement("p"),link=document.createElement("a");title.textContent=e.title;meta.textContent=(e.company||"SAT")+" · "+(e.minutes_per_module||35)+" minutes per module";info.append(title,meta);link.className="btn";link.href="exam.html?id="+encodeURIComponent(e.id)+"&style=sat";link.textContent="Start test";card.append(info,link);root.append(card)});
+})();
+</script>
+</body>
+</html>
