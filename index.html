@@ -201,6 +201,7 @@ html{scroll-behavior:smooth;scroll-padding-top:22px}#courses,#free-exams{scroll-
 </style>
 </head>
 <body>
+<script src="/intro.js"></script>
 
 <aside class="zidan-mascot" id="zidanMascot" aria-label="Course offer"><div class="mascot-bubble"><button class="mascot-close" id="mascotClose" aria-label="Close">×</button><strong>Need a head start?</strong><span>All courses are 25% off right now. Try a free lesson before you decide!</span><a href="#courses">Explore courses</a></div><div class="mascot-person" aria-hidden="true"><svg viewBox="0 0 76 92"><circle cx="38" cy="20" r="15" fill="#d8a27d"/><path d="M23 18Q20 1 39 3Q56 3 54 19Q44 12 35 14Q29 18 23 18" fill="#49372f"/><circle cx="32" cy="21" r="1.7" fill="#26333d"/><circle cx="44" cy="21" r="1.7" fill="#26333d"/><path d="M34 28Q38 31 42 28" stroke="#8e5145" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M20 43Q38 34 56 43L63 77Q38 85 13 77Z" fill="#557887"/><path d="M30 41L38 51L46 41" fill="#f4f1e9"/><path d="M13 77L8 90M63 77L68 90" stroke="#26333d" stroke-width="5" stroke-linecap="round"/></svg></div></aside><header class="hero">
 <div class="wrap" style="display:block;padding-bottom:0">
@@ -295,6 +296,5 @@ if(select)select.addEventListener("change",updateCalc);
 function showCourses(){grid.textContent="";if(select)select.textContent="";courses.forEach(function(c){renderCourse(c);if(select){var o=document.createElement("option");o.value=c.id;o.textContent=c.title;select.append(o)}});updateCalc()}showCourses();db.rpc("get_public_course_catalog").then(function(r){if(r.error)throw r.error;if(Array.isArray(r.data)&&r.data.length){courses=r.data;showCourses()}}).catch(function(){/* Keep the verified course cards visible if the live catalog request is temporarily unavailable. */});
 })();
 </script>
-<script src="/intro.js"></script>
 </body>
 </html>
