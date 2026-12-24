@@ -54,3 +54,6 @@ return insideMath?"\\frac{"+num+"}{"+den+"}":"$\\frac{"+num+"}{"+den+"}$";
 if(next!==value)n.nodeValue=next;
 });
 }
+
+// Load the interactive study mascot on every page that uses the shared site script.
+(function(){var mascotScript=document.createElement("script");mascotScript.src="/mascot.js";mascotScript.async=true;document.head.appendChild(mascotScript)})();
