@@ -1,7 +1,7 @@
 (() => {
   try {
-    if (sessionStorage.getItem("introSeen")) return;
-    sessionStorage.setItem("introSeen", "1");
+    if (sessionStorage.getItem("introSeenCinematicV2")) return;
+    sessionStorage.setItem("introSeenCinematicV2", "1");
   } catch {}
   if (/exam/i.test(location.pathname)) return;
 
