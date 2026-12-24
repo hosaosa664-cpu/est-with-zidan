@@ -4,7 +4,7 @@
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const el = document.createElement("div");
   el.id = "intro";
-  el.innerHTML = \`<style>
+  el.innerHTML = `<style>
 #intro{position:fixed;inset:0;z-index:10000;background:radial-gradient(120% 80% at 50% 55%,#1c1d4a,#070816 65%,#03040b);color:#fff;text-align:center;cursor:pointer;overflow:hidden;transition:opacity 1.1s,visibility 1.1s;font-family:"DM Sans",system-ui,sans-serif}
 #intro.out{opacity:0;visibility:hidden;pointer-events:none}
 #intro canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -18,7 +18,7 @@
 #intro button{position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:none;border:1px solid #fff3;border-radius:99px;color:#aab;padding:8px 18px;font:500 13px "DM Sans",sans-serif;cursor:pointer}
 @keyframes drop{from{opacity:0;transform:translateY(-55vh) scale(1.25);filter:blur(16px)}to{opacity:1;transform:none;filter:blur(0)}}
 @keyframes rise{from{opacity:0;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
-</style><canvas aria-hidden="true"></canvas><div><h2>EST with Zidan</h2><p>Every problem has a way in.</p><small>Master SAT Math</small></div><button type="button">Skip</button>\`;
+</style><canvas aria-hidden="true"></canvas><div><h2>EST with Zidan</h2><p>Every problem has a way in.</p><small>Master SAT Math</small></div><button type="button">Skip</button>`;
   document.body.appendChild(el);
   const cv = el.querySelector("canvas"), g = cv.getContext("2d");
   let W, H, word = [], done = false, start;
@@ -30,7 +30,7 @@
     W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
     const o = document.createElement("canvas"), x = o.getContext("2d");
     o.width = W; o.height = 120;
-    x.font = \`800 \${Math.min(W * .14, 84)}px "Bricolage Grotesque", system-ui, sans-serif\`;
+    x.font = `800 ${Math.min(W * .14, 84)}px "Bricolage Grotesque", system-ui, sans-serif`;
     x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("ENTER", W / 2, 60);
     const data = x.getImageData(0, 0, o.width, 120).data; word = [];
     for (let j = 0; j < 120; j += 3) for (let i = 0; i < o.width; i += 3)
@@ -53,7 +53,7 @@
     stars.forEach(s => {
       const y = (((s.y - t * .012 * s.z - ease((t - 2) / 2.4) * 2.6 * s.z) % 1) + 1) % 1 * H, x = s.x * W;
       g.globalAlpha = ease((t - .5) / 2) * s.z * (s.s ? .35 : .7); g.fillStyle = "#cfd1ff";
-      if (s.s) { g.font = \`\${12 + s.z * 16}px Georgia, serif\`; g.fillText(s.s, x, y); }
+      if (s.s) { g.font = `${12 + s.z * 16}px Georgia, serif`; g.fillText(s.s, x, y); }
       else g.fillRect(x, y, s.z * 2, s.z * 2 + rush * 60 * s.z);
     });
     const q = ease((t - 1.9) / 1); g.fillStyle = "#fff";
