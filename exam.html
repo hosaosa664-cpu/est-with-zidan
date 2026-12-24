@@ -100,6 +100,15 @@ body.sat-exam-active #ref{z-index:100003;width:88vw;max-width:1180px;height:78vh
 .exam-lock-center small{font-size:11px;color:#d0daf4}
 @media(max-width:480px){.exam-list-card.premium-locked{min-height:160px}.exam-lock-x path{stroke-width:30}.exam-lock-center{padding:8px 16px}}
 
+/* Keep the exam title clearly readable on premium-locked cards. */
+.exam-list-card.premium-locked>h3{position:relative;z-index:5;max-width:68%;color:#fff!important;text-shadow:0 2px 8px #000b;filter:none!important}
+.exam-list-card.premium-locked>.tag{position:relative;z-index:5;filter:none!important}
+.exam-list-card.premium-locked>.exam-lock-overlay{justify-content:flex-end;padding-right:12px;box-sizing:border-box}
+.exam-list-card.premium-locked>.exam-lock-overlay .exam-lock-center{width:118px;max-width:32%;padding:8px 7px;box-sizing:border-box}
+.exam-list-card.premium-locked>.exam-lock-overlay .exam-lock-symbol{font-size:23px}
+.exam-list-card.premium-locked>.exam-lock-overlay .exam-lock-center strong{font-size:10px}
+.exam-list-card.premium-locked>.exam-lock-overlay .exam-lock-center small{font-size:10px}
+@media(max-width:480px){.exam-list-card.premium-locked>h3{max-width:64%;font-size:17px}.exam-list-card.premium-locked>.exam-lock-overlay .exam-lock-center{width:104px;max-width:34%;padding:7px 5px}}
 </style></head>
 <body>
 <div class="wrap" id="app"><p class="muted">Loading…</p></div>
