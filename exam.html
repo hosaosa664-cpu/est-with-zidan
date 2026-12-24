@@ -83,6 +83,23 @@ body.sat-exam-active #ref{z-index:100003;width:88vw;max-width:1180px;height:78vh
 .exam-list-card.premium-locked>.premium-lock-button:hover{background:#252746}
 @media(max-width:480px){.exam-lock-cover{min-height:168px;padding:18px 15px}.exam-cover-copy{max-width:75%}.exam-lock-caption{gap:6px;flex-wrap:wrap}.exam-lock-caption small{flex-basis:100%;text-align:center}}
 
+
+/* Premium lock is drawn over the entire exam card, not inside a cover image. */
+.exam-list-card.premium-locked{position:relative;isolation:isolate;overflow:hidden;min-height:168px;background:linear-gradient(120deg,#111a35,#1c2d56 58%,#101a38);border:1px solid #344875;color:#fff}
+.exam-list-card.premium-locked>*:not(.exam-lock-overlay){filter:brightness(.56);position:relative;z-index:1}
+.exam-list-card.premium-locked>.tag{background:#252f50;color:#dce6ff}
+.exam-list-card.premium-locked>h3{color:#fff}
+.exam-list-card.premium-locked>p{color:#c2cbe0}
+.exam-list-card.premium-locked>.premium-lock-button{background:#27375f;border-color:#647cb4;color:#fff;box-shadow:none;position:relative;z-index:4;filter:none}
+.exam-lock-overlay{position:absolute;inset:0;z-index:3;pointer-events:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#07112655,#15264c55)}
+.exam-lock-x{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.exam-lock-x path{fill:none;stroke:#6d94f2;stroke-width:22;stroke-linecap:round;opacity:.78;filter:drop-shadow(0 0 8px #5d87ff99)}
+.exam-lock-center{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 22px;border-radius:14px;background:#101b36eF;border:1px solid #819ce6;box-shadow:0 8px 30px #0008;color:#fff;text-align:center}
+.exam-lock-symbol{font-size:28px;line-height:1.2;filter:drop-shadow(0 0 8px #9bb5ff)}
+.exam-lock-center strong{font-size:12px;letter-spacing:.13em}
+.exam-lock-center small{font-size:11px;color:#d0daf4}
+@media(max-width:480px){.exam-list-card.premium-locked{min-height:160px}.exam-lock-x path{stroke-width:30}.exam-lock-center{padding:8px 16px}}
+
 </style></head>
 <body>
 <div class="wrap" id="app"><p class="muted">Loading…</p></div>
@@ -121,7 +138,7 @@ function fmt(s){s=Math.max(s,0);return Math.floor(s/60)+":"+("0"+s%60).slice(-2)
 function gate(h,p,b,fn){A.textContent="";var c=mk("div",null,"card");c.append(mk("h2",h),mk("p",p,"muted"));var x=mk("button",b,"btn");x.onclick=fn;c.append(x);A.append(c)}
 
 function examCategory(e){var s=(String(e.title||"")+" "+String(e.company||"")).toUpperCase().replace(/\s+/g," ").trim();if(/\bACT\s*2\b/.test(s))return "ACT 2";if(/\bEST\s*(?:1|I)\b/.test(s))return "EST 1";if(/\bEST\s*(?:2|II)\b/.test(s))return "EST 2";if(/\bSAT\b/.test(s))return "SAT";return ""}
-function examCard(e){var locked=!e.is_free,c=mk("div",null,"card exam-list-card"+(locked?" premium-locked":"")),tag=mk("span",locked?"🔒 PREMIUM · MEMBERS ONLY":"FREE · OPEN TO EVERYONE","tag"),category=examCategory(e);if(locked){var cover=mk("div",null,"exam-lock-cover");cover.innerHTML='<div class="exam-cover-copy"><span>EST WITH ZIDAN</span><strong>'+(category||"PRACTICE EXAM")+'</strong><b>'+String(e.title||"").replace(/^.*?[-–]\s*/,"")+'</b></div><svg class="exam-lock-art" viewBox="0 0 600 300" aria-hidden="true"><path d="M70 25L530 275M530 25L70 275" class="lock-x"/><circle cx="300" cy="150" r="48" class="lock-halo"/><rect x="274" y="139" width="52" height="43" rx="9" class="lock-body"/><path d="M284 139V124a16 16 0 0 1 32 0v15" class="lock-shackle"/><circle cx="300" cy="157" r="5" class="lock-key"/><path d="M300 162v10" class="lock-key"/></svg><div class="exam-lock-caption"><span class="lock-icon">🔒</span><strong>Premium content</strong><small>Unlock access to this exam</small></div>';c.append(cover)}c.append(tag,mk("h3",e.title),mk("p",(e.company||"")+" · "+e.minutes_per_module+" min per module"+(e.score_enabled?" · SAT score out of 800":""),"muted"));var style=category==="ACT 2"?"act":category==="SAT"?"sat":"est",label=category==="ACT 2"?"Start ACT 2 exam":category==="SAT"?"Start SAT exam":"Start EST exam";var a=mk("a",locked?"🔒 Premium access required":label,"btn sm"+(locked?" premium-lock-button":""));a.href="exam.html?id="+e.id+"&style="+style;c.append(a);return c}
+function examCard(e){var locked=!e.is_free,c=mk("div",null,"card exam-list-card"+(locked?" premium-locked":"")),tag=mk("span",locked?"🔒 PREMIUM · MEMBERS ONLY":"FREE · OPEN TO EVERYONE","tag"),category=examCategory(e);c.append(tag,mk("h3",e.title),mk("p",(e.company||"")+" · "+e.minutes_per_module+" min per module"+(e.score_enabled?" · SAT score out of 800":""),"muted"));var style=category==="ACT 2"?"act":category==="SAT"?"sat":"est",label=category==="ACT 2"?"Start ACT 2 exam":category==="SAT"?"Start SAT exam":"Start EST exam";var a=mk("a",locked?"🔒 Premium access required":label,"btn sm"+(locked?" premium-lock-button":""));a.href="exam.html?id="+e.id+"&style="+style;c.append(a);if(locked){var overlay=mk("div",null,"exam-lock-overlay");overlay.innerHTML='<svg class="exam-lock-x" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L1000 400M1000 0L0 400"/></svg><div class="exam-lock-center"><span class="exam-lock-symbol">🔒</span><strong>PREMIUM CONTENT</strong><small>Unlock to access this exam</small></div>';c.append(overlay)}return c}
 async function list(){
 var r;if(!me){var pub=await sb.rpc("get_public_exam_catalog");r=pub.data||[]}else{r=(await sb.from("exams").select("id,title,company,sat_style,minutes_per_module,score_enabled,is_free").eq("is_published",true).order("created_at")).data||[]}
 var categories=[{name:"EST 1",icon:"📘",desc:"EST 1 math practice and timed exams."},{name:"EST 2",icon:"📗",desc:"EST 2 math practice and timed exams."},{name:"ACT 2",icon:"📝",desc:"ACT 2 math practice and timed exams."},{name:"SAT",icon:"🎯",desc:"SAT Math practice and timed exams."}];
