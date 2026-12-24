@@ -310,5 +310,6 @@ if(select)select.addEventListener("change",updateCalc);
 function showCourses(){grid.textContent="";if(select)select.textContent="";courses.forEach(function(c){renderCourse(c);if(select){var o=document.createElement("option");o.value=c.id;o.textContent=c.title;select.append(o)}});updateCalc()}showCourses();db.rpc("get_public_course_catalog").then(function(r){if(r.error)throw r.error;if(Array.isArray(r.data)&&r.data.length){courses=r.data;showCourses()}}).catch(function(){/* Keep the verified course cards visible if the live catalog request is temporarily unavailable. */});
 })();
 </script>
+<script src="/mascot.js"></script>
 </body>
 </html>
