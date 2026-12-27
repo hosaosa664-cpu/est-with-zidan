@@ -134,6 +134,7 @@ row.append(label,toggle);courseBox.append(row);
 });
 examBox.textContent="";
 if(!(xr.data||[]).length)examBox.append(mk("p","No practice exams have been created yet.","muted"));
+else{var selectAll=mk("button","Select all exams","btn sm");selectAll.type="button";selectAll.onclick=async()=>{selectAll.disabled=true;selectAll.textContent="Selecting…";var outcomes=await Promise.all((xr.data||[]).map(x=>sb.rpc("admin_set_student_exam_access",{p_user_id:uid,p_exam_id:x.id,p_allowed:true})));var failed=outcomes.find(x=>x.error);if(failed){msg("accessMsg","Some exam permissions could not be updated: "+failed.error.message,true)}else{msg("accessMsg","All exams have been selected for this student.")}await loadIndividualAccess();};examBox.append(selectAll)}
 (xr.data||[]).forEach(x=>{
 var row=mk("div",null,"row"),label=mk("span",x.title+(x.is_free?" · Free for everyone":(!x.is_published?" · Unpublished":"")));label.style.flex="1";
 var toggle=document.createElement("input");toggle.type="checkbox";toggle.checked=granted.has(x.id);toggle.disabled=!!x.is_free;toggle.style.width="auto";toggle.setAttribute("aria-label","Allow "+x.title+" for selected student");
