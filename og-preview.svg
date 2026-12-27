@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="1200" height="630" fill="#071735"/>
+<path d="M0 0H1200V18H0Z" fill="#d9aa42"/>
+<g fill="none" stroke="#d9aa42" stroke-width="3" opacity=".8"><path d="M0 570H1200"/><path d="M64 80V550M1136 80V550"/></g>
+<g transform="translate(110 205)">
+<path d="M0 25Q92 -8 184 25V160Q92 126 0 160Z" fill="#fff" />
+<path d="M184 25Q276 -8 368 25V160Q276 126 184 160Z" fill="#f2c45b"/>
+<path d="M184 25V160" stroke="#071735" stroke-width="8"/>
+<path d="M20 55Q100 36 164 58M204 58Q268 36 348 55" fill="none" stroke="#071735" stroke-width="7" stroke-linecap="round"/>
+</g>
+<g font-family="Arial, Helvetica, sans-serif" font-weight="800">
+<text x="550" y="310" font-size="164" fill="#fff" letter-spacing="-8">EST</text>
+<text x="555" y="405" font-size="88" fill="#fff" font-style="italic" font-weight="600">with</text>
+<text x="760" y="405" font-size="88" fill="#f2c45b">Zidan</text>
+</g>
+<g transform="translate(965 120)">
+<path d="M0 36L96 0L192 36L96 72Z" fill="#fff"/>
+<path d="M48 56V90Q96 116 144 90V56" fill="none" stroke="#fff" stroke-width="10"/>
+<path d="M192 36V126" stroke="#f2c45b" stroke-width="7"/>
+<path d="M181 126Q192 146 203 126L198 184H186Z" fill="#f2c45b"/>
+</g>
+<path d="M112 475H1088" stroke="#d9aa42" stroke-width="4"/>
+<text x="600" y="545" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="36" font-weight="600" fill="#fff">SAT Math lessons, practice and timed exams</text>
+</svg>
