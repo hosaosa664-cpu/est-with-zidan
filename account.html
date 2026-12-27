@@ -210,9 +210,16 @@ function nice(e){var m=(e&&e.message)||"Something went wrong. Please try again."
 var back=location.origin+location.pathname;var mc=$("zidanMascot");$("mascotClose").onclick=function(){mc.hidden=true};
 
 document.querySelectorAll(".google").forEach(function(b){b.addEventListener("click",async function(){
-  b.disabled=true;say("");
-  var r=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:back}});
-  if(r.error){b.disabled=false;say(nice(r.error),"err")}
+  b.disabled=true;say("Connecting to Google…");
+  try{
+    var r=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:back}});
+    if(r.error){b.disabled=false;say("Google sign-in: "+nice(r.error),"err");return}
+    setTimeout(function(){b.disabled=false},8000);
+  }catch(e){
+    b.disabled=false;
+    say("Google sign-in could not start: "+nice(e),"err");
+    console.error("Google OAuth error:",e);
+  }
 })});
 
 function deviceToken(){var key="est_zidan_registered_device";var token=localStorage.getItem(key);if(!token){var a=new Uint8Array(32);crypto.getRandomValues(a);token=Array.from(a).map(x=>x.toString(16).padStart(2,"0")).join("");localStorage.setItem(key,token)}return token}
