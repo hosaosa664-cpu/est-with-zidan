@@ -257,6 +257,7 @@ body{background:radial-gradient(circle at 8% 8%,#e7e3ff 0,transparent 27%),radia
         <label>Parent WhatsApp<input name="parent_whatsapp" type="tel"></label>
         <label>School<input name="school"></label>
         <label>Exam target<input name="exam_target"></label>
+        <label>Have you taken a trial/mock exam?<select name="has_taken_trials"><option value="">Choose an option</option><option value="true">Yes</option><option value="false">Not yet</option></select></label>
         <label>Previous scores<textarea name="trial_scores" rows="2"></textarea></label>
         <label>Previous teachers / tutors<textarea name="previous_teachers" rows="2"></textarea></label>
         <label>Target score<input name="target_score"></label>
@@ -378,9 +379,9 @@ async function loadStudentProfile(u,p){
  var root=$("profileDetails");root.textContent="";
  var fields=[["Full name",p.full_name],["Email",p.email||u.email],["WhatsApp number",p.phone],["Parent WhatsApp",p.parent_whatsapp],["School",p.school],["Grade",(u.user_metadata||{}).grade],["Exam target",p.exam_target],["Taken a trial/mock exam",p.has_taken_trials==null?"":(p.has_taken_trials?"Yes":"No")],["Previous scores",p.trial_scores],["Previous teachers / tutors",p.previous_teachers],["Target score",p.target_score],["Target college",p.target_college],["Faculty / major",p.target_faculty]];
  fields.forEach(function(pair){var d=document.createElement("div");d.className="profile-detail";var k=document.createElement("span");k.textContent=pair[0];var v=document.createElement("strong");v.textContent=pair[1]||"Not provided";d.append(k,v);root.appendChild(d)});
- var form=$("profileRequestForm");Array.from(form.elements).forEach(function(el){if(el.name&&p[el.name]!=null)el.value=p[el.name]});
+ var form=$("profileRequestForm");Array.from(form.elements).forEach(function(el){if(el.name&&p[el.name]!=null)el.value=el.name==="has_taken_trials"?String(p[el.name]):p[el.name]});
  await loadMyProfileRequests(u.id);
- form.onsubmit=async function(e){e.preventDefault();var changes={};Array.from(form.elements).forEach(function(el){if(el.name){var value=el.value.trim();if(value!==(p[el.name]||""))changes[el.name]=value}});
+ form.onsubmit=async function(e){e.preventDefault();var changes={};Array.from(form.elements).forEach(function(el){if(el.name){var value=el.value.trim();if(el.name==="has_taken_trials")value=value===""?null:value==="true";if(value!==(p[el.name]==null?"":p[el.name]))changes[el.name]=value}});
  var msg=$("profileRequestMsg");if(!Object.keys(changes).length){msg.textContent="There are no changes to submit.";return}
  var existing=await sb.from("profile_change_requests").select("id").eq("user_id",u.id).eq("status","pending").limit(1);
  if(existing.error){msg.textContent=existing.error.message;return}if(existing.data&&existing.data.length){msg.textContent="You already have a pending request. Please wait for it to be reviewed.";return}
