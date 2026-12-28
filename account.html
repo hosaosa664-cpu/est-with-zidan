@@ -122,6 +122,54 @@ input:focus{outline:3px solid #5b5ce226;border-color:var(--blue)}
 
 /* Student dashboard: put the two main learning actions first and make them easy to spot. */
 .student-tools{margin:28px 0 34px}.student-tools-heading{margin-bottom:18px}.student-eyebrow{display:inline-block;color:var(--blue);font-size:12px;font-weight:800;letter-spacing:.11em;text-transform:uppercase}.student-tools-heading h2,.student-courses h2,.student-performance h2{font-size:clamp(25px,4vw,32px);margin:7px 0}.student-tools-heading p{margin:0;color:var(--muted)}.student-tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.student-tool{position:relative;display:flex;flex-direction:column;min-height:270px;padding:25px;border:1px solid var(--line);border-radius:20px;text-decoration:none;color:var(--ink);background:var(--surface);box-shadow:0 10px 28px #24234f0c;transition:transform .18s,box-shadow .18s,border-color .18s}.student-tool:hover{transform:translateY(-4px);border-color:var(--blue);box-shadow:0 16px 34px #24234f16}.student-tool-exams{background:linear-gradient(145deg,#f0edff,#fff 78%)}.student-tool-bank{background:linear-gradient(145deg,#eaf4ff,#fff 78%)}.student-tool-icon{display:grid;place-items:center;width:54px;height:54px;border-radius:17px;background:#fff;color:#5b5ce2;font-size:29px;font-weight:800;box-shadow:0 5px 16px #24234f10}.student-tool-bank .student-tool-icon{color:#287bc9}.student-tool-label{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--muted);margin-top:22px}.student-tool h3{font:800 clamp(24px,4vw,30px) "Bricolage Grotesque",sans-serif;margin:5px 0 8px;letter-spacing:-.04em}.student-tool p{font-size:15px;color:var(--muted);max-width:34em;margin:0 0 22px}.student-tool b{margin-top:auto;color:var(--blue);font-size:15px}.student-tool b span{font-size:19px;margin-left:5px}.student-courses{margin-top:34px}.student-performance{margin-top:42px;padding:24px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}.performance-heading{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:14px}.performance-heading h2{margin-bottom:0}.performance-heading p{margin:0;color:var(--muted);font-size:14px;max-width:32em}.student-performance .courses{margin-top:0}@media(max-width:650px){.student-tools-grid{grid-template-columns:1fr;gap:12px}.student-tool{min-height:225px;padding:21px}.performance-heading{display:block}.performance-heading p{margin-top:8px}.student-performance{padding:18px}.student-tools-heading h2{max-width:16ch}}
+
+/* Registration refresh: bold, welcoming and clear on every screen size. */
+body{background:radial-gradient(circle at 8% 8%,#e7e3ff 0,transparent 27%),radial-gradient(circle at 92% 82%,#ffe8df 0,transparent 25%),#f6f5fc}
+#authWrap{max-width:650px;padding-top:34px;padding-bottom:48px}
+#authWrap>.logo{margin:0 0 18px;font-size:20px;letter-spacing:-.04em}
+#authWrap>.logo span{background:#6655e8;color:#fff;padding:3px 9px;border-radius:9px}
+#authWrap .box{padding:clamp(22px,5vw,42px);border:1px solid #e8e3f7;border-radius:25px;background:rgba(255,255,255,.96);box-shadow:0 24px 70px rgba(47,37,104,.12)}
+#register h1{font-size:clamp(30px,6vw,42px);letter-spacing:-.055em;color:#241d49;margin:8px 0 10px}
+.register-intro{padding:23px;margin:-8px -8px 24px;border-radius:19px;background:linear-gradient(125deg,#eeeaff,#f8f5ff 58%,#fff0e9)}
+.register-kicker{font-size:11px;letter-spacing:.13em;font-weight:900;color:#6655e8}
+.register-intro>p{color:#716c89;margin:0;font-size:15px;line-height:1.6}
+.register-perks{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.register-perks span{padding:6px 9px;border-radius:99px;background:#ffffffb8;color:#5d5481;font-size:11px;font-weight:750}
+.signup-progress{margin:24px 0 26px}
+.signup-progress-top{font-size:12px;font-weight:700}
+.signup-track{height:9px;background:#eeebf8}
+.signup-track i{background:linear-gradient(90deg,#6655e8,#9b83f5)}
+.signup-dots{gap:8px}
+.signup-dots span{height:8px;width:8px;background:#ded9ef}
+.signup-dots span.active{width:25px;background:#6655e8}
+.signup-step{padding:22px;border:1px solid #ebe7f5;border-radius:18px;background:#fff}
+.signup-step h2{font-size:23px;color:#29214f;margin:0 0 4px}
+.signup-step>.sub{margin:0 0 16px;font-size:13px}
+#register label{font-size:13px;color:#393252;margin:16px 0 6px}
+#register input,#register textarea{width:100%;min-height:49px;padding:12px 14px;border:1.5px solid #e5e1f0;border-radius:11px;background:#fbfaff;color:#29214f;font:500 15px "DM Sans",sans-serif;transition:border-color .16s,box-shadow .16s}
+#register textarea{min-height:78px;resize:vertical}
+#register input:focus,#register textarea:focus{outline:0;border-color:#7564ed;box-shadow:0 0 0 4px #7564ed18}
+#register input::placeholder,#register textarea::placeholder{color:#a39db5}
+.required-mark{float:right;color:#6655e8;font-size:10px;font-weight:850;letter-spacing:.05em;text-transform:uppercase}
+.choice-grid{gap:9px;margin:10px 0 18px}
+.choice{border:1.5px solid #e7e2f2;background:#fbfaff;color:#393252;border-radius:12px;min-height:46px;padding:10px 14px;font:700 13px "DM Sans",sans-serif}
+.choice.selected{background:#eeeaff;border-color:#6655e8;color:#5845d5;box-shadow:0 0 0 3px #6655e812}
+.exam-choice-grid .choice{min-height:88px;flex-basis:calc(33.333% - 9px);border-radius:15px}
+.exam-choice-grid .choice span{font-size:24px}
+.grade-choice-grid .choice{flex:1 1 27%}
+.signup-more{margin-top:18px;padding:16px;border:1px solid #ebe7f5;border-radius:14px;background:#faf9ff}
+.signup-more-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:6px;color:#393252;font-size:14px}
+.signup-more-heading span{font-size:10px;color:#6655e8;font-weight:850;text-transform:uppercase;letter-spacing:.06em}
+.signup-actions{margin-top:18px;gap:10px}
+.signup-actions .btn{min-height:50px;border-radius:12px;font-size:14px}
+#register .btn{background:#6655e8;border-color:#6655e8;color:#fff;box-shadow:0 8px 20px #6655e82b}
+#register .btn:hover{background:#5745d5}
+#register .btn.alt{background:#fff;color:#514a69;border-color:#e6e1f0;box-shadow:none}
+#register>.sub{font-size:13px;text-align:center}
+#register .link{color:#6655e8}
+.msg{font-size:14px;font-weight:650}
+@media(max-width:520px){#authWrap{padding:14px 14px 36px}#authWrap .box{padding:17px;border-radius:20px}.register-intro{padding:18px;margin:0 0 18px}.signup-step{padding:16px}.exam-choice-grid .choice{flex-basis:calc(50% - 9px);min-height:78px}.signup-more{padding:12px}}
+
 </style>
 <link rel="stylesheet" href="shared.css">
 </head>
@@ -139,34 +187,32 @@ input:focus{outline:3px solid #5b5ce226;border-color:var(--blue)}
 <p class="sub">New here? <button type="button" class="link" data-go="register">Create an account</button></p>
 </form>
 <form id="register" data-view hidden>
-<h1>Create your account</h1>
-<div class="google-divider"><span>or</span></div><button class="google" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5.1c-1.8 1.2-4 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3Z"/><path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.8-5.8A19.4 19.4 0 0 0 24 4 20 20 0 0 0 5.8 15.1l6.8 5.3C14.2 15.7 18.7 12.1 24 12.1Z"/></svg>Continue with Google</button>
-<p class="sub" style="margin-top:4px">A few quick steps. You can skip the details you don't have yet.</p>
+<div class="register-intro"><span class="register-kicker">LET’S GET YOU STARTED</span><h1>Create your account</h1><p>Tell us a little about yourself so we can set up the right learning experience.</p><div class="register-perks"><span>✦ Personal study space</span><span>✦ Course recommendations</span><span>✦ Progress tracking</span></div></div>
 <div class="signup-progress" aria-label="Signup progress"><div class="signup-progress-top"><span id="signupStepLabel">Step 1 of 3 · Account</span><strong id="signupPercent">33%</strong></div><div class="signup-track"><i id="signupFill" style="width:33%"></i></div><div class="signup-dots"><span class="active"></span><span></span><span></span></div></div>
 <section class="signup-step active" data-step="0">
-<h2>Let's get you started</h2><p class="sub">Just the essentials to create your account.</p>
+<h2>Let's get you started</h2><p class="sub">Your login details. All fields are required.</p>
 <label for="rn">What should we call you?</label><input id="rn" type="text" autocomplete="name" placeholder="Your full name" required>
 <label for="re">Email address</label><input id="re" type="email" autocomplete="email" placeholder="you@example.com" required>
 <label for="rp">Create a password</label><input id="rp" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
 </section>
 <section class="signup-step" data-step="1" hidden>
-<h2>What are you preparing for?</h2><p class="sub">Pick your exam and we'll organize the right practice for you.</p>
+<h2>What are you preparing for?</h2><p class="sub">Choose the exam you are preparing for and tell us about your previous practice.</p>
 <label>Choose your exam</label><div class="choice-grid exam-choice-grid" id="examChoices"><button type="button" class="choice" data-value="SAT"><span>🎯</span><b>SAT</b></button><button type="button" class="choice" data-value="EST 1"><span>📘</span><b>EST 1</b></button><button type="button" class="choice" data-value="EST 2"><span>📗</span><b>EST 2</b></button><button type="button" class="choice" data-value="ACT 2"><span>📝</span><b>ACT 2</b></button><button type="button" class="choice" data-value="Other / Not sure yet"><span>✨</span><b>Not sure yet</b></button></div><select id="rexam" hidden><option value="">Not selected</option><option>SAT</option><option>EST 1</option><option>EST 2</option><option>ACT 2</option><option>Other / Not sure yet</option></select>
 <label>Have you taken a trial or mock exam?</label><div class="choice-grid" id="trialChoices"><button type="button" class="choice" data-value="true">Yes, I have</button><button type="button" class="choice" data-value="false">Not yet</button></div><select id="rtrials" hidden><option value="">Not selected</option><option value="true">Yes</option><option value="false">No</option></select>
 </section>
 <section class="signup-step" data-step="2" hidden>
-<h2>Let's personalize your plan</h2><p class="sub">Just a couple of details. You can add more later.</p>
-<label>What grade are you in? <span class="optional">Optional</span></label><div class="choice-grid grade-choice-grid" id="gradeChoices"><button type="button" class="choice" data-value="10">Grade 10</button><button type="button" class="choice" data-value="11">Grade 11</button><button type="button" class="choice" data-value="12">Grade 12</button><button type="button" class="choice" data-value="Graduate">Graduate</button><button type="button" class="choice" data-value="Not sure">Not sure</button></div><select id="rgrade" hidden><option value="">Not selected</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option>Graduate</option><option>Not sure</option></select>
-<label for="rphone">Your WhatsApp number <span class="optional">Optional</span></label><input id="rphone" type="tel" autocomplete="tel" placeholder="+20...">
-<label for="rparent">Parent's WhatsApp number <span class="optional">Optional</span></label><input id="rparent" type="tel" placeholder="+20...">
-<details class="signup-more"><summary>Add more details (optional)</summary>
-<label for="rschool">School</label><input id="rschool" placeholder="Your school">
-<label for="rscores">Previous scores</label><textarea id="rscores" rows="2" placeholder="Add scores whenever you're ready"></textarea>
-<label for="rteachers">Previous teachers / tutors</label><textarea id="rteachers" rows="2" placeholder="Names, if you'd like to share"></textarea>
-<label for="rtarget">Target score</label><input id="rtarget" placeholder="e.g. 750 SAT Math / 90 EST">
-<label for="rcollege">Target college</label><input id="rcollege" placeholder="Your preferred college">
-<label for="rfaculty">Faculty / major</label><input id="rfaculty" placeholder="e.g. Engineering, Medicine">
-</details>
+<h2>Let's personalize your plan</h2><p class="sub">Complete every field so your account is ready for course support.</p>
+<label>What grade are you in? <span class="required-mark">Required</span></label><div class="choice-grid grade-choice-grid" id="gradeChoices"><button type="button" class="choice" data-value="10">Grade 10</button><button type="button" class="choice" data-value="11">Grade 11</button><button type="button" class="choice" data-value="12">Grade 12</button><button type="button" class="choice" data-value="Graduate">Graduate</button><button type="button" class="choice" data-value="Not sure">Not sure</button></div><select id="rgrade" hidden><option value="">Not selected</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option>Graduate</option><option>Not sure</option></select>
+<label for="rphone">Your WhatsApp number <span class="required-mark">Required</span></label><input id="rphone" type="tel" autocomplete="tel" placeholder="+20..." required>
+<label for="rparent">Parent's WhatsApp number <span class="required-mark">Required</span></label><input id="rparent" type="tel" placeholder="+20..." required>
+<div class="signup-more"><div class="signup-more-heading"><strong>About your studies</strong><span>All fields required</span></div>
+<label for="rschool">School</label><input id="rschool" placeholder="Your school" required>
+<label for="rscores">Previous scores</label><textarea id="rscores" rows="2" placeholder="Write your scores, or type Not taken yet" required></textarea>
+<label for="rteachers">Previous teachers / tutors</label><textarea id="rteachers" rows="2" placeholder="Write names, or type None" required></textarea>
+<label for="rtarget">Target score</label><input id="rtarget" placeholder="e.g. 750 SAT Math / 90 EST" required>
+<label for="rcollege">Target college</label><input id="rcollege" placeholder="Your preferred college" required>
+<label for="rfaculty">Faculty / major</label><input id="rfaculty" placeholder="e.g. Engineering, Medicine" required>
+</div>
 </section>
 <div class="signup-actions"><button type="button" class="btn alt" id="signupBack" hidden>Back</button><button type="button" class="btn" id="signupNext">Continue</button><button class="btn" id="signupSubmit" type="submit" hidden>Create my account</button></div>
 <p class="sub">Already have an account? <button type="button" class="link" data-go="login">Log in</button></p>
@@ -207,7 +253,7 @@ function say(t,k){msg.textContent=t||"";msg.className="msg "+(k||"")}
 function show(v){document.querySelectorAll("[data-view]").forEach(function(f){f.hidden=f.id!==v});$("authWrap").hidden=false;$("dash").hidden=true;say("")}
 document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){show(b.dataset.go);if(b.dataset.go==="register")updateSignupStep(0)}});
 var signupStep=0;function updateSignupStep(n){signupStep=Math.max(0,Math.min(2,n));document.querySelectorAll(".signup-step").forEach(function(s){var active=Number(s.dataset.step)===signupStep;s.hidden=!active;s.classList.toggle("active",active)});$("signupStepLabel").textContent=["Step 1 of 3 · Account","Step 2 of 3 · Exam","Step 3 of 3 · Your goals"][signupStep];$("signupPercent").textContent=[ "33%","67%","100%"][signupStep];$("signupFill").style.width=[ "33%","67%","100%"][signupStep];document.querySelectorAll(".signup-dots span").forEach(function(d,i){d.classList.toggle("active",i===signupStep)});$("signupBack").hidden=signupStep===0;$("signupNext").hidden=signupStep===2;$("signupSubmit").hidden=signupStep!==2}
-$("signupNext").onclick=function(){var fields=Array.from(document.querySelectorAll('.signup-step[data-step="0"] [required]'));for(var f of fields){if(!f.reportValidity())return}updateSignupStep(signupStep+1)};$("signupBack").onclick=function(){updateSignupStep(signupStep-1)};
+$("signupNext").onclick=function(){var step=document.querySelector('.signup-step[data-step="'+signupStep+'"]');var fields=Array.from(step.querySelectorAll('input[required],textarea[required]'));for(var f of fields){if(!f.reportValidity())return}if(signupStep===1){if(!$("rexam").value){say("Please choose the exam you are preparing for.","err");$("examChoices").scrollIntoView({behavior:"smooth",block:"center"});return}if(!$("rtrials").value){say("Please answer whether you have taken a trial or mock exam.","err");$("trialChoices").scrollIntoView({behavior:"smooth",block:"center"});return}}updateSignupStep(signupStep+1);say("")};$("signupBack").onclick=function(){updateSignupStep(signupStep-1)};
 function wireChoices(container,select){document.querySelectorAll("#"+container+" .choice").forEach(function(b){b.onclick=function(){document.querySelectorAll("#"+container+" .choice").forEach(function(x){x.classList.remove("selected")});b.classList.add("selected");$(select).value=b.dataset.value}})}wireChoices("examChoices","rexam");wireChoices("trialChoices","rtrials");wireChoices("gradeChoices","rgrade");document.querySelectorAll('[data-go="register"]').forEach(function(b){b.addEventListener("click",function(){updateSignupStep(0)})});
 
 function busy(f,on){f.querySelector("button[type=submit]").disabled=on}
@@ -235,7 +281,7 @@ $("login").onsubmit=async function(e){e.preventDefault();busy(this,true);say("")
 var r=await sb.auth.signInWithPassword({email:$("le").value.trim(),password:$("lp").value});
 busy(this,false);if(r.error)return say(nice(r.error),"err");var lock=await claimDevice();if(lock.error){await sb.auth.signOut();return say(lock.error.message,"err")}loadDash()};
 
-$("register").onsubmit=async function(e){e.preventDefault();busy(this,true);say("");
+$("register").onsubmit=async function(e){e.preventDefault();if(!$("rgrade").value){say("Please choose your current grade.","err");updateSignupStep(2);$("gradeChoices").scrollIntoView({behavior:"smooth",block:"center"});return}var finalFields=Array.from(document.querySelectorAll('.signup-step[data-step="2"] input[required],.signup-step[data-step="2"] textarea[required]'));for(var field of finalFields){if(!field.reportValidity()){updateSignupStep(2);return}}busy(this,true);say("");
 var r=await sb.auth.signUp({email:$("re").value.trim(),password:$("rp").value,options:{data:{full_name:$("rn").value.trim(),phone:$("rphone").value.trim(),school:$("rschool").value.trim(),exam_target:$("rexam").value,grade:$("rgrade").value,has_taken_trials:$("rtrials").value,trial_scores:$("rscores").value.trim(),previous_teachers:$("rteachers").value.trim(),target_score:$("rtarget").value.trim(),target_college:$("rcollege").value.trim(),target_faculty:$("rfaculty").value.trim(),parent_whatsapp:$("rparent").value.trim()},emailRedirectTo:back}});
 busy(this,false);
 if(r.error)return say(nice(r.error),"err");
