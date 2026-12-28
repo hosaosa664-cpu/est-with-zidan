@@ -255,6 +255,7 @@ body{background:radial-gradient(circle at 8% 8%,#e7e3ff 0,transparent 27%),radia
         <label>Full name<input name="full_name" autocomplete="name"></label>
         <label>WhatsApp number<input name="phone" type="tel"></label>
         <label>Parent WhatsApp<input name="parent_whatsapp" type="tel"></label>
+        <label>Grade<input name="grade"></label>
         <label>School<input name="school"></label>
         <label>Exam target<input name="exam_target"></label>
         <label>Have you taken a trial/mock exam?<select name="has_taken_trials"><option value="">Choose an option</option><option value="true">Yes</option><option value="false">Not yet</option></select></label>
@@ -338,7 +339,7 @@ async function loadDash(){
 initStudentNav(location.hash==="#profile"?"profile":"dashboard");
 var u=(await sb.auth.getUser()).data.user;if(!u)return show("login");var deviceCheck=await claimDevice();if(deviceCheck.error){await sb.auth.signOut();show("login");return say(deviceCheck.error.message,"err");}
 $("authWrap").hidden=true;$("dash").hidden=false;
-var profileResult=await sb.from("profiles").select("full_name,email,phone,parent_whatsapp,exam_target,has_taken_trials,trial_scores,previous_teachers,target_score,target_college,target_faculty,school,role").eq("id",u.id).single();var p=profileResult.data||{};
+var profileResult=await sb.from("profiles").select("full_name,email,phone,parent_whatsapp,exam_target,has_taken_trials,trial_scores,previous_teachers,target_score,target_college,target_faculty,school,grade,role").eq("id",u.id).single();var p=profileResult.data||{};
 $("hello").textContent="Welcome"+(p.full_name?", "+p.full_name:"");loadStudentProfile(u,p);
 $("adm").hidden=p.role!=="admin";$("roleNote").textContent=p.role==="admin"?"You are signed in as the administrator.":"";
 var perf=$("myPerformance");perf.textContent="";
@@ -377,7 +378,7 @@ var go=document.createElement("span");go.className="btn alt";go.style.cssText="d
 
 async function loadStudentProfile(u,p){
  var root=$("profileDetails");root.textContent="";
- var fields=[["Full name",p.full_name],["Email",p.email||u.email],["WhatsApp number",p.phone],["Parent WhatsApp",p.parent_whatsapp],["School",p.school],["Grade",(u.user_metadata||{}).grade],["Exam target",p.exam_target],["Taken a trial/mock exam",p.has_taken_trials==null?"":(p.has_taken_trials?"Yes":"No")],["Previous scores",p.trial_scores],["Previous teachers / tutors",p.previous_teachers],["Target score",p.target_score],["Target college",p.target_college],["Faculty / major",p.target_faculty]];
+ var fields=[["Full name",p.full_name],["Email",p.email||u.email],["WhatsApp number",p.phone],["Parent WhatsApp",p.parent_whatsapp],["School",p.school],["Grade",p.grade||(u.user_metadata||{}).grade],["Exam target",p.exam_target],["Taken a trial/mock exam",p.has_taken_trials==null?"":(p.has_taken_trials?"Yes":"No")],["Previous scores",p.trial_scores],["Previous teachers / tutors",p.previous_teachers],["Target score",p.target_score],["Target college",p.target_college],["Faculty / major",p.target_faculty]];
  fields.forEach(function(pair){var d=document.createElement("div");d.className="profile-detail";var k=document.createElement("span");k.textContent=pair[0];var v=document.createElement("strong");v.textContent=pair[1]||"Not provided";d.append(k,v);root.appendChild(d)});
  var form=$("profileRequestForm");Array.from(form.elements).forEach(function(el){if(el.name&&p[el.name]!=null)el.value=el.name==="has_taken_trials"?String(p[el.name]):p[el.name]});
  await loadMyProfileRequests(u.id);
