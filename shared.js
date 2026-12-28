@@ -25,7 +25,7 @@ var items=[
 {href:"mistakes.html",icon:"↶",text:"Mistake Review",id:"mistakes"},
 {href:"formulas.html",icon:"∑",text:"Formula Sheet",id:"formulas"},
 {label:"ACCOUNT"},
-{href:"account.html",icon:"◎",text:"My Profile",id:"profile"}
+{href:"account.html#profile",icon:"◎",text:"My Profile",id:"profile"}
 ];
 var side=document.createElement("aside");side.id="studentSide";side.setAttribute("aria-label","Student navigation");
 var brand=document.createElement("a");brand.className="sn-brand";brand.href="index.html";brand.innerHTML='EST with <span>Zidan</span>';side.appendChild(brand);
