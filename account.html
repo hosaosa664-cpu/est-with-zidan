@@ -240,6 +240,36 @@ body{background:radial-gradient(circle at 8% 8%,#e7e3ff 0,transparent 27%),radia
 <section class="student-tools" aria-label="Start practising"><div class="student-tools-heading"><div><span class="student-eyebrow">YOUR STUDY SPACE</span><h2>What would you like to work on?</h2><p>Jump straight into practice. Your main study tools are right here.</p></div></div><div class="student-tools-grid"><a class="student-tool student-tool-exams" href="exam.html"><span class="student-tool-icon">↗</span><span class="student-tool-label">START PRACTISING</span><h3>Practice Tests</h3><p>Open full practice exams and prepare for SAT, EST 1, EST 2 and ACT 2.</p><b>Browse practice tests <span>→</span></b></a><a class="student-tool student-tool-bank" href="bank.html"><span class="student-tool-icon">＋</span><span class="student-tool-label">BUILD YOUR SKILLS</span><h3>Question Bank</h3><p>Choose questions by topic and practise the skills you want to strengthen.</p><b>Open question bank <span>→</span></b></a></div></section>
 <section class="dashboard-full student-courses"><h2>Your courses</h2><div id="courses" class="courses"></div></section>
 <section class="dashboard-full"><h2>Available courses</h2><p class="sub" style="margin-top:0">Your first session is free. To unlock the remaining sessions, arrange payment through WhatsApp and ask Zidan to verify it.</p><div id="catalog" class="courses"></div></section>
+
+<section class="dashboard-full profile-panel" id="profile">
+  <div class="profile-heading"><div><span class="student-eyebrow">YOUR ACCOUNT</span><h2>My Profile</h2><p class="sub" style="margin:4px 0 0">Review your registered information and manage your account.</p></div></div>
+  <div id="profileDetails" class="profile-details"><div class="empty">Loading your profile…</div></div>
+  <div class="profile-request-box">
+    <h3>Request a profile change</h3>
+    <p class="sub" style="margin:4px 0 12px">You can request changes to your personal details. They will only be updated after Zidan approves your request.</p>
+    <form id="profileRequestForm">
+      <div class="profile-request-grid">
+        <label>Full name<input name="full_name" autocomplete="name"></label>
+        <label>WhatsApp number<input name="phone" type="tel"></label>
+        <label>Parent WhatsApp<input name="parent_whatsapp" type="tel"></label>
+        <label>School<input name="school"></label>
+        <label>Exam target<input name="exam_target"></label>
+        <label>Previous scores<textarea name="trial_scores" rows="2"></textarea></label>
+        <label>Previous teachers / tutors<textarea name="previous_teachers" rows="2"></textarea></label>
+        <label>Target score<input name="target_score"></label>
+        <label>Target college<input name="target_college"></label>
+        <label>Faculty / major<input name="target_faculty"></label>
+      </div>
+      <button class="btn" type="submit">Submit change request</button><p class="msg" id="profileRequestMsg" role="status"></p>
+    </form>
+    <div class="profile-requests"><h3>My change requests</h3><div id="myProfileRequests"><div class="empty">No requests yet.</div></div></div>
+  </div>
+  <div class="profile-password-box">
+    <h3>Change password</h3><p class="sub" style="margin:4px 0 12px">This is the only account detail you can change directly.</p>
+    <form id="profilePasswordForm"><label>New password<input name="new_password" type="password" minlength="8" autocomplete="new-password" required></label><label>Confirm new password<input name="confirm_password" type="password" minlength="8" autocomplete="new-password" required></label><button class="btn" type="submit">Update password</button><p class="msg" id="profilePasswordMsg" role="status"></p></form>
+  </div>
+</section>
+
 <section class="dashboard-full student-performance"><div class="performance-heading"><div><span class="student-eyebrow">KEEP TRACK OF YOUR PROGRESS</span><h2>Your performance</h2></div><p>Your exam and question-bank results will appear here after you practise.</p></div><div id="myPerformance" class="courses"><div class="empty">Your results will appear here after you practise.</div></div></section>
 </div>
 
@@ -301,11 +331,11 @@ recovering=false;loadDash()};
 $("out").onclick=function(){sb.auth.signOut()};
 
 async function loadDash(){
-initStudentNav("dashboard");
+initStudentNav(location.hash==="#profile"?"profile":"dashboard");
 var u=(await sb.auth.getUser()).data.user;if(!u)return show("login");var deviceCheck=await claimDevice();if(deviceCheck.error){await sb.auth.signOut();show("login");return say(deviceCheck.error.message,"err");}
 $("authWrap").hidden=true;$("dash").hidden=false;
-var p=(await sb.from("profiles").select("full_name,role").eq("id",u.id).single()).data||{};
-$("hello").textContent="Welcome"+(p.full_name?", "+p.full_name:"");
+var profileResult=await sb.from("profiles").select("full_name,email,phone,parent_whatsapp,exam_target,has_taken_trials,trial_scores,previous_teachers,target_score,target_college,target_faculty,school,role").eq("id",u.id).single();var p=profileResult.data||{};
+$("hello").textContent="Welcome"+(p.full_name?", "+p.full_name:"");loadStudentProfile(u,p);
 $("adm").hidden=p.role!=="admin";$("roleNote").textContent=p.role==="admin"?"You are signed in as the administrator.":"";
 var perf=$("myPerformance");perf.textContent="";
 var [myAttempts,myPractice]=await Promise.all([sb.from("attempts").select("exam_id,score,total,scaled_score,created_at").eq("user_id",u.id).order("created_at",{ascending:false}).limit(1),sb.from("practice_log").select("correct").eq("user_id",u.id)]);
@@ -339,6 +369,30 @@ var access=document.createElement("p");access.className="small";if(enrollment.su
 var b=document.createElement("div");b.className="bar";var i=document.createElement("i");i.style.width=pc+"%";b.appendChild(i);
 var s=document.createElement("div");s.className="small";s.textContent=d+" of "+mine.length+" lessons complete";
 var go=document.createElement("span");go.className="btn alt";go.style.cssText="display:inline-block;margin-top:12px;text-decoration:none";go.textContent=enrollment.suspended?"Contact Zidan":(!enrollment.payment_verified?"View course status":"Continue course");el.append(h,q,access,b,s,go);box.appendChild(el)})}
+
+
+async function loadStudentProfile(u,p){
+ var root=$("profileDetails");root.textContent="";
+ var fields=[["Full name",p.full_name],["Email",p.email||u.email],["WhatsApp number",p.phone],["Parent WhatsApp",p.parent_whatsapp],["School",p.school],["Grade",(u.user_metadata||{}).grade],["Exam target",p.exam_target],["Taken a trial/mock exam",p.has_taken_trials==null?"":(p.has_taken_trials?"Yes":"No")],["Previous scores",p.trial_scores],["Previous teachers / tutors",p.previous_teachers],["Target score",p.target_score],["Target college",p.target_college],["Faculty / major",p.target_faculty]];
+ fields.forEach(function(pair){var d=document.createElement("div");d.className="profile-detail";var k=document.createElement("span");k.textContent=pair[0];var v=document.createElement("strong");v.textContent=pair[1]||"Not provided";d.append(k,v);root.appendChild(d)});
+ var form=$("profileRequestForm");Array.from(form.elements).forEach(function(el){if(el.name&&p[el.name]!=null)el.value=p[el.name]});
+ await loadMyProfileRequests(u.id);
+ form.onsubmit=async function(e){e.preventDefault();var changes={};Array.from(form.elements).forEach(function(el){if(el.name){var value=el.value.trim();if(value!==(p[el.name]||""))changes[el.name]=value}});
+ var msg=$("profileRequestMsg");if(!Object.keys(changes).length){msg.textContent="There are no changes to submit.";return}
+ var existing=await sb.from("profile_change_requests").select("id").eq("user_id",u.id).eq("status","pending").limit(1);
+ if(existing.error){msg.textContent=existing.error.message;return}if(existing.data&&existing.data.length){msg.textContent="You already have a pending request. Please wait for it to be reviewed.";return}
+ var r=await sb.from("profile_change_requests").insert({user_id:u.id,requested_changes:changes});
+ msg.textContent=r.error?"Could not submit request: "+r.error.message:"Your request has been sent to Zidan for approval.";
+ if(!r.error){await loadMyProfileRequests(u.id)}
+ };
+ $("profilePasswordForm").onsubmit=async function(e){e.preventDefault();var f=this,pass=f.elements.new_password.value,confirmPass=f.elements.confirm_password.value,msg=$("profilePasswordMsg");if(pass.length<8){msg.textContent="Password must be at least 8 characters.";return}if(pass!==confirmPass){msg.textContent="The passwords do not match.";return}var b=f.querySelector("button");b.disabled=true;var r=await sb.auth.updateUser({password:pass});b.disabled=false;msg.textContent=r.error?"Could not update password: "+r.error.message:"Password updated successfully.";if(!r.error)f.reset()};
+}
+async function loadMyProfileRequests(uid){
+ var host=$("myProfileRequests");host.textContent="";var r=await sb.from("profile_change_requests").select("requested_changes,status,created_at,admin_note").eq("user_id",uid).order("created_at",{ascending:false}).limit(10);
+ if(r.error){host.textContent="Could not load requests: "+r.error.message;return}
+ if(!r.data.length){host.appendChild(mk("div","No requests yet.","empty"));return}
+ r.data.forEach(function(item){var d=mk("div",null,"profile-request-item"),status=mk("strong",item.status.charAt(0).toUpperCase()+item.status.slice(1));status.className="profile-status "+item.status;d.append(status,mk("p",Object.entries(item.requested_changes||{}).map(function(x){return x[0].replace(/_/g," ")+": "+x[1]}).join(" · ")),mk("small",new Date(item.created_at).toLocaleString()));if(item.admin_note)d.appendChild(mk("p","Admin note: "+item.admin_note));host.appendChild(d)})
+}
 
 sb.auth.onAuthStateChange(function(ev){
 if(ev==="PASSWORD_RECOVERY"){recovering=true;show("reset")}
