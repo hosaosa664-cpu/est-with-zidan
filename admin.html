@@ -2,10 +2,11 @@
 <html lang="en" data-theme="light"><head><meta charset="utf-8"><title>Admin | EST with Zidan</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared.css"></head>
+<link rel="stylesheet" href="shared.css"><style>.profile-admin-request{border:1px solid var(--line);border-radius:12px;padding:15px;margin:12px 0;background:var(--surface)}.profile-admin-request h3{margin:0 0 4px}.profile-admin-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin:12px 0}.profile-admin-fields .row{display:flex;justify-content:space-between;gap:8px;align-items:start}.profile-admin-fields .row strong{text-transform:capitalize}.profile-admin-fields .row span{text-align:right;overflow-wrap:anywhere}.profile-admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}@media(max-width:600px){.profile-admin-fields{grid-template-columns:1fr}}</style></head>
 <body><div class="wrap">
 <div class="top"><a class="logo" href="index.html">EST with <span>Zidan</span> admin</a><span><a class="btn alt sm" href="course-admin.html">Manage courses & students</a> <a class="btn alt sm" href="bank-admin.html">Manage question bank</a> <a class="btn alt sm" href="account.html">Dashboard</a></span></div>
 
+<div class="card" id="profileChangeRequests"><h2>Student profile change requests</h2><p class="muted">Review student requests before any profile information is changed.</p><div id="profileChangeRequestList"><p class="muted">Loading requests…</p></div></div>
 <div class="card"><h2>Courses</h2>
 <label for="ct">Title</label><input id="ct">
 <label for="cd">Description</label><input id="cd">
@@ -54,6 +55,7 @@ function note(id,t,bad){var m=$(id);m.textContent=t;m.className="msg"+(bad?" err
 function fill(sel,items,label){sel.textContent="";items.forEach(function(x){var o=mk("option",label(x));o.value=x.id;sel.appendChild(o)})}
 function rowBtn(parent,text,btnText,fn){var r=mk("div",null,"row");r.appendChild(mk("span",text));var b=mk("button",btnText,"btn alt sm");b.onclick=fn;r.appendChild(b);parent.appendChild(r)}
 async function load(){
+loadProfileChangeRequests();
 courses=(await sb.from("courses").select("id,title,is_published").order("created_at")).data||[];
 studs=(await sb.from("profiles").select("id,full_name,email").eq("role","student").order("created_at")).data||[];
 fill($("lc"),courses,function(c){return c.title});fill($("ec"),courses,function(c){return c.title});
@@ -79,6 +81,34 @@ $("addL").onclick=function(){note("m2","Use Manage courses & students to create 
 $("addE").onclick=async function(){if(!$("es").value||!$("ec").value)return note("m3","Choose a student and a course.",1);
 var r=await sb.from("enrollments").insert({user_id:$("es").value,course_id:$("ec").value});
 note("m3",r.error?(r.error.code==="23505"?"Already enrolled.":r.error.message):"Student enrolled.",!!r.error);loadE()};
+
+
+async function loadProfileChangeRequests(){
+ var host=$("profileChangeRequestList");host.textContent="";
+ var r=await sb.from("profile_change_requests").select("id,user_id,requested_changes,status,created_at").eq("status","pending").order("created_at",{ascending:true});
+ if(r.error){host.textContent="Could not load requests: "+r.error.message;return}
+ if(!r.data.length){host.appendChild(mk("p","There are no pending profile requests.","muted"));return}
+ var ids=Array.from(new Set(r.data.map(function(x){return x.user_id})));
+ var sr=await sb.from("profiles").select("id,full_name,email").in("id",ids);if(sr.error){host.textContent="Could not load student details: "+sr.error.message;return}
+ var students=sr.data||[];
+ r.data.forEach(function(req){
+  var st=students.find(function(x){return x.id===req.user_id})||{},card=mk("div",null,"profile-admin-request");
+  card.appendChild(mk("h3",(st.full_name||"Student")+" · "+(st.email||"")));
+  card.appendChild(mk("p","Requested "+new Date(req.created_at).toLocaleString(),"muted"));
+  var list=mk("div",null,"profile-admin-fields");
+  Object.entries(req.requested_changes||{}).forEach(function(pair){var line=mk("div",null,"row");line.append(mk("strong",pair[0].replace(/_/g," ")),mk("span",String(pair[1]||"—")));list.append(line)});
+  card.append(list);
+  var actions=mk("div",null,"profile-admin-actions"),accept=mk("button","Accept changes","btn sm"),reject=mk("button","Reject","btn alt sm");
+  accept.onclick=async function(){accept.disabled=true;var allowed=["full_name","phone","parent_whatsapp","school","exam_target","has_taken_trials","trial_scores","previous_teachers","target_score","target_college","target_faculty"],payload={};Object.keys(req.requested_changes||{}).forEach(function(k){if(allowed.includes(k))payload[k]=req.requested_changes[k]});
+   if(!Object.keys(payload).length){accept.disabled=false;alert("This request contains no supported profile fields.");return}
+   var upd=await sb.from("profiles").update(payload).eq("id",req.user_id);if(upd.error){accept.disabled=false;alert("Could not update profile: "+upd.error.message);return}
+   var done=await sb.from("profile_change_requests").update({status:"approved",reviewed_at:new Date().toISOString()}).eq("id",req.id).eq("status","pending");
+   if(done.error){accept.disabled=false;alert("Profile updated, but request status could not be saved: "+done.error.message);return}loadProfileChangeRequests()
+  };
+  reject.onclick=async function(){var note=prompt("Optional reason for rejecting this request:")||null;reject.disabled=true;var done=await sb.from("profile_change_requests").update({status:"rejected",reviewed_at:new Date().toISOString(),admin_note:note}).eq("id",req.id).eq("status","pending");reject.disabled=false;if(done.error){alert("Could not reject request: "+done.error.message);return}loadProfileChangeRequests()};
+  actions.append(accept,reject);card.append(actions);host.append(card)
+ })
+}
 
 function resetExamForm(){editingExam=null;$("xt").value="";$("xm").value=35;$("xp").checked=false;$("scoreEnabled").checked=false;$("addX").textContent="Add exam";$("cancelX").style.display="none"}
 async function loadX(){
