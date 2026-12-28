@@ -99,7 +99,7 @@ async function loadProfileChangeRequests(){
   Object.entries(req.requested_changes||{}).forEach(function(pair){var line=mk("div",null,"row");line.append(mk("strong",pair[0].replace(/_/g," ")),mk("span",String(pair[1]||"—")));list.append(line)});
   card.append(list);
   var actions=mk("div",null,"profile-admin-actions"),accept=mk("button","Accept changes","btn sm"),reject=mk("button","Reject","btn alt sm");
-  accept.onclick=async function(){accept.disabled=true;var allowed=["full_name","phone","parent_whatsapp","school","exam_target","has_taken_trials","trial_scores","previous_teachers","target_score","target_college","target_faculty"],payload={};Object.keys(req.requested_changes||{}).forEach(function(k){if(allowed.includes(k))payload[k]=req.requested_changes[k]});
+  accept.onclick=async function(){accept.disabled=true;var allowed=["full_name","phone","parent_whatsapp","grade","school","exam_target","has_taken_trials","trial_scores","previous_teachers","target_score","target_college","target_faculty"],payload={};Object.keys(req.requested_changes||{}).forEach(function(k){if(allowed.includes(k))payload[k]=req.requested_changes[k]});
    if(!Object.keys(payload).length){accept.disabled=false;alert("This request contains no supported profile fields.");return}
    var upd=await sb.from("profiles").update(payload).eq("id",req.user_id);if(upd.error){accept.disabled=false;alert("Could not update profile: "+upd.error.message);return}
    var done=await sb.from("profile_change_requests").update({status:"approved",reviewed_at:new Date().toISOString()}).eq("id",req.id).eq("status","pending");
